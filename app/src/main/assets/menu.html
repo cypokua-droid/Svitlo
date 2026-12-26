@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Меню</title>
+<style>
+  /* Палітра як на основній сторінці: світла / темна / системна */
+  :root, html[data-theme="light"]{
+    --bg:#f2f5f9; --card:#fff; --text:#16212e; --muted:#667085; --line:#e2e8f0;
+    --brand:#104c8c; --brand2:#0b6bcb; --ok:#157347; --err:#b42318;
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1620; --card:#161f2b; --text:#e6edf5; --muted:#93a1b3; --line:#26313f;
+    --brand:#2f7fd0; --brand2:#57a8ff; --ok:#7ee2a8; --err:#ff8a80;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{background:var(--bg);color:var(--text);
+       font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       line-height:1.5;padding:14px}
+  header{text-align:center;padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  header h1{font-size:22px;font-weight:700;color:var(--brand2);letter-spacing:-.5px}
+  .subtitle{color:var(--muted);font-size:13px;margin-top:3px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .card h2{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:11px;padding:11px 12px;background:var(--bg);
+       border:1px solid var(--line);border-radius:10px;cursor:pointer;
+       transition:border-color .15s,background .15s}
+  .row:active{background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+  .row.active{border-color:var(--brand2);box-shadow:0 0 0 1px var(--brand2)}
+  .ico{width:26px;text-align:center;font-size:17px}
+  .name{flex:1;font-size:15px;font-weight:600;color:var(--text)}
+  .tag{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok);
+       border:1px solid var(--ok);padding:3px 9px;border-radius:12px;
+       font-size:11px;font-weight:700;display:none}
+  .row.active .tag{display:inline-block}
+  .btn{width:100%;padding:11px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:active{opacity:.85}
+  .btn.danger{background:color-mix(in srgb,var(--err) 14%,var(--card));
+              color:var(--err);border:1px solid var(--err)}
+  .btn.ghost{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+  /* професійний стиль: без емодзі, згруповані списки */
+  body{padding:14px 12px}
+  header{text-align:left;border:0;padding:4px 4px 8px}
+  header h1{color:var(--text);font-size:21px}
+  .card{border-radius:16px;padding:14px}
+  .card h2{font-size:11px;font-weight:800;letter-spacing:.8px}
+  .ico{display:none}
+  .list{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .row{border:0;border-radius:0;background:none;border-bottom:1px solid var(--line);min-height:48px}
+  .row:last-child{border-bottom:0}
+  .row.active{box-shadow:none;background:color-mix(in srgb,var(--brand2) 10%,var(--card))}
+  .tag{background:none;border:0;padding:0;color:var(--brand2);font-size:16px}
+  #themes,#intervals{display:grid;gap:6px;border:0;border-radius:0}
+  #themes{grid-template-columns:repeat(3,1fr)}
+  #intervals{grid-template-columns:repeat(4,1fr)}
+  #themes .row,#intervals .row{border:1px solid var(--line);border-radius:10px;justify-content:center;padding:8px 4px;min-height:42px}
+  #themes .row.active,#intervals .row.active{background:var(--brand);border-color:var(--brand)}
+  #themes .row.active .name,#intervals .row.active .name{color:#fff}
+  #themes .name,#intervals .name{flex:none;font-size:13.5px}
+  #themes .tag,#intervals .tag{display:none!important}
+  .btn{border-radius:12px;min-height:46px}
+  /* стиль B */
+  :root, html[data-theme="light"]{--bg:#EEF1F6;--card:#FFF;--text:#111827;--muted:#56627A;--line:#DCE2EC;--brand:#1F4FD1;--brand2:#1F4FD1}
+  html[data-theme="dark"]{--bg:#0A0E14;--card:#131925;--text:#EEF2F7;--muted:#A9B4C6;--line:#273043;--brand:#2F6BE0;--brand2:#6EA8FF}
+  .card{border-radius:20px}
+  /* аура + скло */
+  :root, html[data-theme="light"]{--bg:#E9ECFB;--card:#F6F7FE;--glass:rgba(255,255,255,.52);--rim:rgba(255,255,255,.95);--a1:rgba(139,92,246,.42);--a2:rgba(34,211,238,.42);--a3:rgba(244,114,182,.36)}
+  html[data-theme="dark"]{--bg:#090A18;--card:#17192F;--glass:rgba(30,32,60,.46);--rim:rgba(255,255,255,.3);--line:rgba(255,255,255,.11);--a1:rgba(124,58,237,.55);--a2:rgba(6,182,212,.36);--a3:rgba(219,39,119,.34)}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 45% at 0% 4%,var(--a1),transparent 70%),radial-gradient(70% 40% at 105% 40%,var(--a2),transparent 70%),radial-gradient(85% 45% at 5% 90%,var(--a3),transparent 70%)}
+  .card{border:0;border-radius:32px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 1px var(--rim),inset 0 -10px 22px -14px var(--rim),0 14px 34px rgba(0,0,0,.14)}
+  .list{border-radius:22px}
+  .row{background:transparent}
+  #themes .row,#intervals .row{border-radius:18px}
+  .btn,.btn.ghost{border-radius:22px}
+  .btn.ghost{background:var(--glass)}
+  *{-webkit-tap-highlight-color:transparent}
+  body{animation:fade-in .25s ease both}
+  .row,.btn{transition:transform .18s ease,background-color .25s ease,border-color .25s ease,color .25s ease}
+  .row:active,.btn:active{transform:scale(.97)}
+  @keyframes fade-in{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Світло МК</h1>
+  <div class="subtitle">Налаштування та дії</div>
+</header>
+
+<div class="card">
+  <h2>Дії</h2>
+  <div class="list">
+    <div class="row" data-action="test"><span class="ico">🔔</span><span class="name">Тест сповіщення</span></div>
+    <div class="row" data-action="battery"><span class="ico">🔋</span><span class="name">Фон і батарея</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Сповіщення</h2>
+  <div class="list">
+    <div class="row" data-action="anchor" data-key="mode" data-value="anchor">
+      <span class="ico">📌</span><span class="name">Сповіщати</span><span class="tag">✓</span>
+    </div>
+    <div class="row" data-action="silent" data-key="mode" data-value="silent">
+      <span class="ico">🤫</span><span class="name">Без сповіщень</span><span class="tag">✓</span>
+    </div>
+    <div class="row" data-action="headsup" data-key="headsup" data-value="true">
+      <span class="ico">⏰</span><span class="name">Нагадування за 30 хв</span><span class="tag">✓</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Тема</h2>
+  <div class="list" id="themes"></div>
+</div>
+
+<div class="card">
+  <h2>Інтервал оновлення</h2>
+  <div class="list" id="intervals"></div>
+</div>
+
+<div class="card">
+  <button class="btn danger" id="exit">Вихід з додатку</button>
+</div>
+<div class="card">
+  <button class="btn ghost" id="close">Закрити меню</button>
+</div>
+
+<script>
+(function () {
+  var B = window.SvitloMenuBridge;
+  var THEMES = [["system", "Системна"], ["light", "Світла"], ["dark", "Темна"]];
+  var INTERVALS = [[30, "30 с"], [60, "1 хв"], [120, "2 хв"], [300, "5 хв"],
+                   [600, "10 хв"], [900, "15 хв"], [1800, "30 хв"], [3600, "60 хв"]];
+
+  function makeRow(action, key, value, label) {
+    var d = document.createElement("div");
+    d.className = "row";
+    d.setAttribute("data-action", action);
+    if (key) { d.setAttribute("data-key", key); d.setAttribute("data-value", value); }
+    var ico = document.createElement("span");
+    ico.className = "ico";
+    ico.textContent = key === "theme" ? "🎨" : "⏱";
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = label;
+    var tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "✓";
+    d.appendChild(ico); d.appendChild(name); d.appendChild(tag);
+    return d;
+  }
+
+  THEMES.forEach(function (t) {
+    document.getElementById("themes").appendChild(makeRow("theme:" + t[0], "theme", t[0], t[1]));
+  });
+  INTERVALS.forEach(function (v) {
+    document.getElementById("intervals").appendChild(makeRow("interval:" + v[0], "interval", v[0], v[1]));
+  });
+
+  window.__svitloRefresh = function () {
+    var state = {};
+    try { state = JSON.parse(B.getState()); } catch (e) {}
+    // Меню має ті самі кольори, що й основна сторінка.
+    document.documentElement.setAttribute(
+        "data-theme", state.dark ? "dark" : "light");
+    var rows = document.querySelectorAll(".row[data-key]");
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var cur = state[row.getAttribute("data-key")];
+      row.classList.toggle("active", String(cur) === String(row.getAttribute("data-value")));
+    }
+  };
+
+  document.addEventListener("click", function (e) {
+    var row = e.target;
+    while (row && row !== document.body && !(row.className && String(row.className).indexOf("row") >= 0)) {
+      row = row.parentNode;
+    }
+    if (row && row.getAttribute && row.getAttribute("data-action")) {
+      B.action(row.getAttribute("data-action"));
+      return;
+    }
+    if (e.target && e.target.id === "exit") B.action("exit");
+    if (e.target && e.target.id === "close") B.close();
+  });
+
+  window.__svitloRefresh();
+})();
+</script>
+</body>
+</html>

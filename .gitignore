@@ -1,0 +1,24 @@
+# Секреты и локальные настройки (НЕ коммитить!)
+keystore.properties
+*.keystore
+*.jks
+local.properties
+
+# Сборка Gradle
+.gradle/
+build/
+app/build/
+dist/
+captures/
+.externalNativeBuild/
+*.iml
+.idea/
+
+# Временные снимки экрана
+image.jpg
+image (1).jpg
+
+# Логи и система
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Необов'язковий підпис: параметри читаються з keystore.properties (див. .gitignore).
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def hasSigning = keystorePropertiesFile.exists() &&
+        keystoreProperties['storeFile'] &&
+        file(keystoreProperties['storeFile']).exists()
+
+android {
+    namespace 'my.svitlo.energy'
+    compileSdk 35
+
+    signingConfigs {
+        if (hasSigning) {
+            appSigning {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId "my.svitlo.energy"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug {
+            if (hasSigning) {
+                signingConfig signingConfigs.appSigning
+            }
+        }
+        release {
+            minifyEnabled false
+            if (hasSigning) {
+                signingConfig signingConfigs.appSigning
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.work:work-runtime:2.9.1'
+}

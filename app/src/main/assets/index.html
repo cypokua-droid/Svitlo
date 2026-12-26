@@ -1,0 +1,2548 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#104c8c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Світло МК">
+<link id="favicon" rel="icon" type="image/png">
+<link id="appleIcon" rel="apple-touch-icon">
+<link id="manifestLink" rel="manifest">
+<title>Графік відключень · Миколаївобленерго (автооновлення)</title>
+<style>
+  :root, html[data-theme="light"]{
+    --bg:#f2f5f9; --card:#fff; --text:#16212e; --muted:#667085; --line:#e2e8f0;
+    --brand:#104c8c; --brand2:#0b6bcb; --shadow:0 1px 2px rgba(16,24,40,.05);
+    /* Палитра офсайта (app.css?v=schedule-status-colors) — без изменений. */
+    --c-enable:#bfe8c4; --c-probably:#ffe27a; --c-possible:#fff3bf; --c-off:#f4949c; --c-sure:#e25563; --c-active:#7BD3EA;
+    --now-col:rgba(11,107,203,.10); --warn:#b45309; --err:#b42318; --ok:#157347;
+    --chip-live:var(--c-active); --chip-text:#10202e; --chip-border:rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    html:not([data-theme="light"]){
+      --bg:#0f1620; --card:#161f2b; --text:#e6edf5; --muted:#93a1b3; --line:#26313f;
+      --brand:#2f7fd0; --brand2:#57a8ff; --shadow:0 1px 2px rgba(0,0,0,.3);
+      --c-enable:#1d5a3d; --c-probably:#5c5320; --c-possible:#7a7443; --c-off:#6d2f2f; --c-sure:#94403f; --c-active:#2a7f96;
+      --now-col:rgba(87,168,255,.14); --warn:#f0b429; --err:#ff8a80; --ok:#7ee2a8;
+      --chip-live:var(--c-active); --chip-text:#eaf2fb; --chip-border:rgba(255,255,255,.08);
+    }
+  }
+  html[data-theme="dark"]{
+    --bg:#0f1620; --card:#161f2b; --text:#e6edf5; --muted:#93a1b3; --line:#26313f;
+    --brand:#2f7fd0; --brand2:#57a8ff; --shadow:0 1px 2px rgba(0,0,0,.3);
+    --c-enable:#1d5a3d; --c-probably:#5c5320; --c-possible:#7a7443; --c-off:#6d2f2f; --c-sure:#94403f; --c-active:#2a7f96;
+    --now-col:rgba(87,168,255,.14); --warn:#f0b429; --err:#ff8a80; --ok:#7ee2a8;
+    --chip-live:var(--c-active); --chip-text:#eaf2fb; --chip-border:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 48px}
+
+  /* ---------- header ---------- */
+  .top{position:relative;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .brand{display:flex;gap:12px;align-items:center;min-width:240px;flex:1 1 320px}
+  .logo{
+    width:42px;height:42px;flex:none;object-fit:contain;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
+  }
+  h1{font-size:19px;margin:0;letter-spacing:-.2px}
+  .sub{font-size:12.5px;color:var(--muted)}
+  .status{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px;min-width:210px}
+  .status .row1{display:flex;align-items:center;gap:7px;color:var(--text);font-weight:600;font-size:13.5px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+  .dot.ok{background:#22a06b;box-shadow:0 0 0 3px rgba(34,160,107,.18)}
+  .dot.err{background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.18)}
+  .dot.wait{background:#f0b429}
+  .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .act-group{
+    display:flex;align-items:center;gap:6px;padding:4px 7px;
+    border:1px solid var(--line);border-radius:12px;
+    background:color-mix(in srgb,var(--card) 92%,var(--bg));
+  }
+  .ctl-label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:.2px}
+  button,select{
+    font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:7px 12px;cursor:pointer;transition:transform .05s ease, background .15s;
+  }
+  button:hover{border-color:var(--brand2)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5;cursor:default;transform:none}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  button.primary:hover{background:var(--brand2);border-color:var(--brand2)}
+  select{padding-right:26px}
+  input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:text}
+  input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--brand) 45%,transparent);outline-offset:1px}
+
+  /* ---------- banners ---------- */
+  .banner{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;border:1px solid;display:flex;gap:10px;align-items:flex-start}
+  .hidden{display:none!important}
+  .banner.hidden{display:none}
+  .banner.err{background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:color-mix(in srgb,var(--err) 40%,var(--line));color:var(--err)}
+  .banner.ok{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--line));color:var(--ok)}
+  .banner.warn{background:color-mix(in srgb,var(--warn) 12%,var(--card));border-color:color-mix(in srgb,var(--warn) 40%,var(--line));color:var(--warn)}
+  .banner .x{margin-left:auto;background:none;border:none;padding:0 2px;color:inherit;font-size:16px;line-height:1;cursor:pointer}
+  #toast.banner{font-size:14.5px;padding:12px 14px;box-shadow:0 6px 20px rgba(16,24,40,.12)}
+  #toast .act{padding:5px 10px;font-size:13px;font-weight:600;border-color:var(--ok);white-space:nowrap}
+  #notify.on{border-color:var(--brand2);background:color-mix(in srgb,var(--brand2) 14%,var(--card))}
+  .addr-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .addr-item{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px}
+  .addr-main{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .addr-item .name{flex:1;min-width:150px}
+  .addr-item .q{font-weight:700;font-variant-numeric:tabular-nums}
+  .addr-item .state{font-weight:600;white-space:nowrap}
+  .addr-item .state.light{color:var(--ok)}
+  .addr-item .state.prob{color:var(--warn)}
+  .addr-item .state.off{color:var(--err)}
+  .addr-item .rm{padding:2px 7px;font-size:12px;line-height:1.2}
+  .off-note{font-size:12px;color:var(--muted);line-height:1.4}
+  .off-note .tag{font-weight:700;color:var(--warn)}
+  .off-note .bad{color:var(--err)}
+  .official-box{
+    margin-top:5px;padding:6px 9px;border-left:3px solid var(--warn);border-radius:7px;
+    background:color-mix(in srgb,var(--warn) 8%,var(--card));
+  }
+  .official-box .off-note{margin:0}
+  .official-box.fresh-ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+  .official-box.fresh-alert{border-left-color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--card))}
+  .official-box .new-good{color:var(--ok);font-weight:700}
+  .official-box .new-bad{color:var(--err);font-weight:700}
+  .fresh-badge{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px;background:var(--ok);color:#fff}
+  .official-box.fresh-alert .fresh-badge{background:var(--err)}
+  .official-hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+  .addr-summary{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .grid td.flash{outline:2px solid var(--brand);outline-offset:-2px;position:relative;z-index:2}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .card-head h2{font-size:15.5px;margin:0}
+  .card-head .spacer{flex:1}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+
+  /* ---------- now ---------- */
+  .now-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .now-line b{font-size:18px;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+    font-size:13px;font-weight:600;border:1px solid var(--chip-border);color:var(--chip-text);
+  }
+  .chip.c-enable{background:var(--c-enable)}
+  .chip.c-probably{background:var(--c-probably)}
+  .chip.c-possible{background:var(--c-possible)}
+  .chip.c-off{background:var(--c-off)}
+  .chip.c-sure{background:var(--c-sure)}
+  .chip.c-active{background:var(--c-active)}
+  .chip.live{animation:pulse 1.4s infinite;box-shadow:0 0 0 2px var(--chip-live)}
+  .chip .q{font-variant-numeric:tabular-nums}
+  .chip .mark{opacity:.75;font-weight:500}
+  @keyframes pulse{50%{box-shadow:0 0 0 5px transparent}}
+  .my-line{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;display:flex;flex-direction:column;gap:8px}
+  .my-row{display:flex;flex-direction:column;gap:2px}
+  .my-entry{padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .my-entry:last-child{padding-bottom:0;border-bottom:0}
+  .my-line b{font-variant-numeric:tabular-nums}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{padding:5px 10px;font-size:13px;border-radius:9px}
+  .tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+
+  /* ---------- grid (вертикальна) ---------- */
+  .grid-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px}
+  table.grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;min-width:318px;font-variant-numeric:tabular-nums}
+  .grid th,.grid td{padding:0;border-right:1px solid var(--card);border-bottom:1px solid var(--card)}
+  .grid td{height:24px}
+  .grid tr.hour>*{border-top:1px solid var(--line)}
+  .grid thead th{
+    position:sticky;top:0;z-index:3;background:var(--card);height:36px;
+    font-size:12px;font-weight:700;text-align:center;white-space:nowrap;
+    border-bottom:2px solid var(--line);
+  }
+  .grid thead th.mine{color:#fff;background:var(--brand)}
+  .grid thead th i{display:block;font:600 8.5px/1.1 system-ui,sans-serif;text-transform:uppercase;opacity:.85}
+  .grid .corner,.grid .rowhead{width:46px;position:sticky;left:0;background:var(--card);text-align:center}
+  .grid thead .corner{z-index:5;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .grid .rowhead{z-index:2;font-size:11.5px;font-weight:700;border-right:2px solid var(--line)}
+  .grid tr.half .rowhead{font-weight:500;color:var(--muted);font-size:10px}
+  .grid tr.now-row .rowhead{background:var(--brand2);color:#fff;font-size:11.5px;font-weight:700}
+  .grid td.mine{box-shadow:inset 2px 0 0 var(--brand),inset -2px 0 0 var(--brand)}
+  td.c-enable{background:var(--c-enable)}
+  td.c-probably{background:var(--c-probably)}
+  td.c-possible{background:var(--c-possible)}
+  td.c-off{background:var(--c-off)}
+  td.c-sure{background:var(--c-sure)}
+  /* Як на офсайті: поточне відключення мигає блакитним, але базовий колір зберігається. */
+  td.c-active{animation:blink 1s infinite}
+  @keyframes blink{20%{background-color:var(--c-active)}}
+  td.now{box-shadow:inset 0 2px 0 var(--text),inset 0 -2px 0 var(--text)}
+  td.changed{outline:2px solid #ff8a00;outline-offset:-2px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .legend .item{display:flex;align-items:center;gap:6px}
+  .legend .sw{width:16px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.1)}
+  .legend .sw.c-enable{background:var(--c-enable)}
+  .legend .sw.c-probably{background:var(--c-probably)}
+  .legend .sw.c-possible{background:var(--c-possible)}
+  .legend .sw.c-off{background:var(--c-off)}
+  .legend .sw.c-sure{background:var(--c-sure)}
+  .legend .sw.c-active{background:var(--c-active)}
+  .legend .sw.now{background:transparent;border:2px solid var(--text)}
+  .legend .sw.changed{background:transparent;outline:2px solid #ff8a00;outline-offset:-2px}
+  .empty{padding:26px 10px;text-align:center;color:var(--muted)}
+
+  /* ---------- address ---------- */
+  details.addr summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+  details.addr summary::-webkit-details-marker{display:none}
+  details.addr summary .caret{transition:transform .15s;color:var(--muted);font-size:12px}
+  details.addr[open] summary .caret{transform:rotate(90deg)}
+  .badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--brand);color:#fff}
+  .badge.hidden{display:none}
+  .addr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:6px}
+  .field{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+  /* Один комбополе: текст + випадаючий список замість двох окремих полів. */
+  .field .combo{position:relative;display:block}
+  .field .combo input{width:100%;font-size:14px;min-height:42px;padding:9px 32px 9px 11px;text-overflow:ellipsis}
+  .field .combo input::placeholder{color:var(--muted);opacity:.8}
+  .field .combo-arrow{position:absolute;right:1px;top:1px;bottom:1px;width:30px;display:flex;
+    align-items:center;justify-content:center;pointer-events:none;color:var(--muted);font-size:11px}
+  .field .combo-list{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:80;
+    max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.22);padding:4px}
+  .field .combo-item{padding:8px 10px;border-radius:7px;font-size:14px;color:var(--text);
+    cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .field .combo-item:hover,.field .combo-item.active{background:color-mix(in srgb,var(--brand) 16%,var(--card))}
+  .field .combo-empty{padding:8px 10px;font-size:13px;color:var(--muted)}
+  .addr-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+
+  /* ---------- log ---------- */
+  ul.log{list-style:none;margin:0;padding:0;max-height:280px;overflow:auto}
+  ul.log li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  ul.log li:last-child{border-bottom:none}
+  ul.log .when{color:var(--muted);font-variant-numeric:tabular-nums;min-width:84px}
+  ul.log .q{font-weight:700;font-variant-numeric:tabular-nums}
+  ul.log .range{font-variant-numeric:tabular-nums;color:var(--muted)}
+  ul.log .arrow{font-weight:700}
+  ul.log .to-off{color:var(--err);font-weight:600}
+  ul.log .to-on{color:var(--ok);font-weight:600}
+  ul.log .to-prob{color:var(--warn);font-weight:600}
+
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:10px;line-height:1.6}
+  footer a{color:var(--brand2)}
+  footer .credit{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+  footer .vinyl{width:26px;height:26px;border-radius:50%;object-fit:cover;
+    box-shadow:0 0 0 2px var(--line);animation:vinyl-spin 3s linear infinite}
+  @keyframes vinyl-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .kbd{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 5px}
+  @media (max-width:640px){
+    .status{min-width:0}
+    h1{font-size:17px}
+    .act-group{flex:1 1 auto;justify-content:center}
+  }
+
+  /* ================= професійний стиль ================= */
+  body{font-size:14.5px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;padding:14px 12px 40px}
+  .top{background:linear-gradient(135deg,#0d3b6e,#155a9e);color:#fff;border-radius:18px;padding:16px;gap:12px;box-shadow:0 8px 24px rgba(13,59,110,.22)}
+  .brand{min-width:0;flex-basis:100%}
+  h1{font-size:18px;font-weight:700;letter-spacing:-.1px}
+  .top .sub,.top .status{color:rgba(255,255,255,.72)}
+  .top .status{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+  .top .status .row1{color:#fff}
+  .top .act-group{background:none;border:0;padding:0;flex:none}
+  .top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff;min-width:40px;height:38px}
+  .top button.primary{background:#fff;border-color:#fff;color:#0d3b6e}
+  .my-row{display:block}
+  .my-row>span{display:block}
+  .card{border-radius:16px;padding:16px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.04)}
+  .card-head h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .now-line b{font-size:28px;font-weight:700;letter-spacing:-.5px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .chips>div:last-child:not(.chip){grid-column:1/-1}
+  .chip{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;padding:8px 10px;border-radius:10px;line-height:1.25}
+  .chip .q{font-size:15px;font-weight:800}
+  .chip .mark{font-size:11px}
+  .tabs{background:var(--bg);border-radius:11px;padding:3px;gap:3px;width:100%}
+  .tabs button{flex:1;background:none;border:0;color:var(--muted);font-weight:600;padding:8px 6px}
+  .tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.18)}
+  .card-head .spacer:empty+.tabs{margin-top:0}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px 10px;font-size:11.5px;line-height:1.25}
+  .legend .sw{flex:none}
+  .addr-item{border-radius:12px;padding:10px}
+  ul.log li{font-variant-numeric:tabular-nums}
+
+  /* ================= стиль B: дашборд ================= */
+  :root, html[data-theme="light"]{
+    --bg:#EEF1F6; --card:#FFFFFF; --text:#111827; --muted:#56627A; --line:#DCE2EC; --tile:#FFFFFF;
+    --brand:#1F4FD1; --brand2:#1F4FD1; --accent:#B7791F; --shadow:none;
+    --c-enable:#DDEFE3; --c-probably:#F5B83D; --c-possible:#FBE3A6; --c-off:#F08A90; --c-sure:#D93F4C;
+    --mine-on:#BFE3CB; --mine-off:#E5484D; --dot-on:#16A36A; --hero-off:#C4232F; --hero-on:#107A4E;
+  }
+  html[data-theme="dark"]{
+    --bg:#0A0E14; --card:#131925; --text:#EEF2F7; --muted:#A9B4C6; --line:#273043; --tile:#131925;
+    --brand:#2F6BE0; --brand2:#6EA8FF; --accent:#FFC53D; --shadow:none;
+    --c-enable:#1D2533; --c-probably:#B7851F; --c-possible:#6F6036; --c-off:#A83A45; --c-sure:#D9515C;
+    --mine-on:#2A3A4F; --mine-off:#FF5C63; --dot-on:#34D399; --hero-off:#FF8A8E; --hero-on:#5EE0AE;
+  }
+  .top{background:none;color:var(--text);box-shadow:none;border-radius:0;padding:2px 2px 0}
+  .brand{order:1;flex:1;flex-basis:0}
+  .logo{width:34px;height:34px}
+  h1{font-size:20px}
+  .top .sub{display:none}
+  .top .actions{order:2}
+  .top .status{order:3;flex-basis:100%;flex-direction:row;flex-wrap:wrap;gap:2px 10px;color:var(--muted)}
+  .top .status .row1{color:var(--text)}
+  .top button,.top button.primary{background:var(--card);border-color:var(--line);color:var(--text);border-radius:14px;height:44px;min-width:44px}
+  .card{border-radius:20px;box-shadow:none}
+  .hero{display:flex;gap:18px;align-items:center}
+  .ring{width:112px;height:112px;flex:none}
+  .ring circle{fill:none;stroke-width:10}
+  .ring .track{stroke:var(--line)}
+  .ring .arc{stroke:var(--accent);stroke-linecap:round}
+  .ring text{fill:var(--text);font:700 23px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  .hero-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .hero-info span{font-size:13px;color:var(--muted)}
+  .hero-info b{font-size:22px;line-height:1.2}
+  .hero.off b{color:var(--hero-off)} .hero.on b{color:var(--hero-on)} .hero.maybe b{color:var(--accent)}
+  .hero button{align-self:flex-start;margin-top:6px;background:var(--brand);border-color:var(--brand);color:#fff;min-height:44px}
+  .now-line{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .now-line b{font-size:15px;color:var(--text)}
+  .chips{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .chip{align-items:center;justify-content:center;gap:5px;height:46px;padding:0;border-radius:12px;background:var(--bg)!important;border:1px solid var(--line);color:var(--text)}
+  .chip .q{font-size:13px;font-weight:700}
+  .chip .mark{display:none}
+  .chip::after{content:"";width:18px;height:4px;border-radius:2px;background:var(--dot-on)}
+  .chip.c-off::after,.chip.c-sure::after,.chip.live::after{background:var(--mine-off)}
+  .chip.c-probably::after,.chip.c-possible::after{background:var(--accent)}
+  .chip.mine{border:2px solid var(--accent)}
+  .chip.live{box-shadow:0 0 0 2px var(--mine-off);animation:none}
+  .card.table-card{padding:14px 8px}
+  .table-card .card-head,.table-card .legend{padding:0 4px}
+  .grid-wrap{border:0;border-radius:0}
+  .grid th,.grid td,.grid tr.hour>*{border:0}
+  .grid td{height:23px;border:1px solid var(--card);border-radius:5px}
+  .grid thead th{border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}
+  .grid thead th.mine{background:var(--accent);color:#0A0E14;border-radius:8px 8px 0 0}
+  html[data-theme="light"] .grid thead th.mine{color:#fff;background:#8A5A10}
+  .grid .corner,.grid .rowhead{width:40px}
+  .grid .rowhead{border:0;color:var(--muted);font-weight:700;font-size:10.5px}
+  .grid tr.half .rowhead{font-size:0}
+  .grid tr.now-row .rowhead{background:var(--accent);color:#0A0E14;font-size:11px;border-radius:6px}
+  html[data-theme="light"] .grid tr.now-row .rowhead{background:#8A5A10;color:#fff}
+  .grid td.mine{box-shadow:none}
+  .grid td.mine.c-enable{background:var(--mine-on)}
+  .grid td.mine.c-off{background:var(--mine-off)}
+  .grid td.now{box-shadow:inset 0 2px 0 var(--text),inset 0 -2px 0 var(--text)}
+  .tabs{background:var(--bg)}
+  .tabs button.on{box-shadow:none;border:1px solid var(--line)}
+  .legend .sw.c-enable{background:var(--c-enable)}
+  details.addr summary{min-height:28px}
+  /* шапка: «Оновити» як значок, щоб поміщалися назва і меню */
+  .top{gap:10px}
+  .brand{min-width:0;gap:8px}
+  h1{font-size:17px;line-height:1.2}
+  #refresh{font-size:0;width:44px;padding:0}
+  #refresh::before{content:"↻";font-size:22px}
+  #refresh:disabled::before{content:"…"}
+  .top .actions,.top .act-group{gap:6px;flex-wrap:nowrap}
+
+  /* ================= аура + скло ================= */
+  :root, html[data-theme="light"]{
+    --bg:#E9ECFB; --glass:rgba(255,255,255,.52); --rim:rgba(255,255,255,.95); --rim2:rgba(255,255,255,.35); --solid:#F6F7FE;
+    --a1:rgba(139,92,246,.42); --a2:rgba(34,211,238,.42); --a3:rgba(244,114,182,.36); --glow:0 14px 34px rgba(76,70,160,.16);
+  }
+  html[data-theme="dark"]{
+    --bg:#090A18; --glass:rgba(30,32,60,.46); --rim:rgba(255,255,255,.34); --rim2:rgba(255,255,255,.07); --solid:#17192F;
+    --a1:rgba(124,58,237,.55); --a2:rgba(6,182,212,.36); --a3:rgba(219,39,119,.34); --glow:0 16px 38px rgba(0,0,0,.42);
+    --c-enable:rgba(148,163,220,.13); --mine-on:rgba(148,180,255,.26); --line:rgba(255,255,255,.11);
+  }
+  body{background:var(--bg)}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(75% 45% at 0% 4%,var(--a1),transparent 70%),
+      radial-gradient(70% 40% at 105% 30%,var(--a2),transparent 70%),
+      radial-gradient(85% 45% at 5% 72%,var(--a3),transparent 70%),
+      radial-gradient(70% 40% at 100% 100%,var(--a1),transparent 70%);
+  }
+  .card,.card.table-card{
+    position:relative;border:0;border-radius:32px;
+    background:linear-gradient(155deg,var(--rim2),transparent 42%),var(--glass);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+    box-shadow:var(--glow),inset 0 1px 1px var(--rim),inset 0 -10px 22px -14px var(--rim),inset 0 0 0 1px var(--rim2);
+  }
+  /* випадаючий список адрес має бути поверх сусідньої картки */
+  .card:has(details.addr[open]){z-index:20}
+  .top button,.top button.primary{
+    border:0;border-radius:18px;background:var(--glass);
+    box-shadow:inset 0 1px 1px var(--rim),inset 0 0 0 1px var(--rim2),var(--glow);
+  }
+  .chip{border-radius:18px;background:var(--glass)!important;border-color:var(--rim2);box-shadow:inset 0 1px 1px var(--rim)}
+  .chip.mine{border:2px solid var(--accent)}
+  .chip.live{box-shadow:0 0 0 2px var(--mine-off),0 0 16px var(--mine-off)}
+  .chip::after{box-shadow:0 0 8px currentColor}
+  .ring .arc{filter:drop-shadow(0 0 6px var(--accent))}
+  .tabs{background:var(--rim2);border-radius:22px;padding:4px}
+  .tabs button{border-radius:18px}
+  .tabs button.on{background:var(--glass);border:0;box-shadow:inset 0 1px 1px var(--rim),0 4px 12px rgba(0,0,0,.14)}
+  .grid-wrap{border-radius:18px}
+  .grid td{border-color:transparent;background-clip:padding-box;border-radius:7px}
+  .grid thead th,.grid .corner,.grid .rowhead{background:var(--solid)}
+  .grid thead th.mine{background:var(--accent)}
+  html[data-theme="light"] .grid thead th.mine{background:#8A5A10}
+  .addr-item,.official-box,.banner{border-radius:20px}
+  .field .combo-list{background:var(--solid)}
+  input,select,button{border-radius:16px}
+  .ring{width:144px;height:144px;margin:-16px;overflow:visible}
+  /* ---------- плавні переходи ---------- */
+  *{-webkit-tap-highlight-color:transparent}
+  button,.chip,.tabs button,.combo-item,summary{transition:transform .18s ease,background-color .25s ease,color .25s ease,box-shadow .25s ease,border-color .25s ease}
+  button:active{transform:scale(.95)}
+  .ring .arc{transition:stroke-dasharray .6s ease}
+  .grid-wrap.swap table{animation:fade-up .32s ease both}
+  details.addr[open]>:not(summary){animation:fade-up .28s ease both}
+  .banner:not(.hidden){animation:fade-up .28s ease both}
+  .field .combo-list:not([hidden]){animation:fade-up .18s ease both}
+  details.addr summary .caret{transition:transform .25s ease}
+  html.theme-anim *,html.theme-anim body::before{transition:background-color .35s ease,color .35s ease,border-color .35s ease!important}
+  @keyframes fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  /* таблиця повністю в картці, без внутрішньої прокрутки; шапка з чергами
+     лишається вгорі екрана під час гортання сторінки */
+  .grid-wrap{max-height:none;overflow:visible}
+  table.grid{min-width:0}
+  .chip{font:inherit;color:var(--text);min-width:0;min-height:46px;cursor:pointer}
+</style>
+</head>
+<body>
+<noscript>
+  <div class="wrap"><div class="banner err">Для роботи цієї сторінки потрібен JavaScript.</div></div>
+</noscript>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="data:image/png;base64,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" alt="">
+      <div>
+        <h1>Графік відключень</h1>
+        <div class="sub">АТ «Миколаївобленерго» · ГПВ · автооновлення</div>
+      </div>
+    </div>
+    <div class="status" aria-live="polite">
+      <div class="row1"><span class="dot" id="dot"></span><span id="updated">Завантаження…</span></div>
+      <div id="next" class="small">—</div>
+    </div>
+    <div class="actions">
+      <div class="act-group" aria-label="Керування">
+        <button id="refresh" class="primary" aria-label="Оновити" title="Оновити зараз (клавіша R)">Оновити</button>
+        <button id="pause" title="Пауза автооновлення">❚❚</button>
+        <button id="appMenu" title="Меню" aria-label="Меню">⋯</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="err" class="banner err hidden"></div>
+  <div id="toast" class="banner ok hidden"></div>
+
+  <section class="card">
+    <div id="hero" class="hero" aria-live="polite"></div>
+    <div class="now-line">Зараз <b id="clock">—</b> <span id="today" class="muted"></span></div>
+    <div id="nowChips" class="chips"></div>
+    <div id="myLine" class="my-line hidden"></div>
+  </section>
+
+  <section class="card table-card">
+    <div class="card-head">
+      <h2>Графік погодинних відключень</h2>
+      <div class="spacer"></div>
+      <div id="dateTabs" class="tabs"></div>
+    </div>
+    <div class="grid-wrap" id="gridWrap">
+      <div class="empty">Завантаження…</div>
+    </div>
+    <div class="legend">
+      <span class="item"><span class="sw c-off"></span> Прогнозоване відключення</span>
+      <span class="item"><span class="sw c-sure"></span> Додаткове відключення</span>
+      <span class="item"><span class="sw c-probably"></span> Заживлення/знеструмлення</span>
+      <span class="item"><span class="sw c-possible"></span> Відключення можливе</span>
+      <span class="item"><span class="sw c-enable"></span> Є світло</span>
+      <span class="item"><span class="sw c-active"></span> Поточне відключення</span>
+      <span class="item"><span class="sw now"></span> Поточна година</span>
+      <span class="item"><span class="sw changed"></span> Змінилося щойно</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <details class="addr" id="addrBox">
+      <summary><span class="caret">▶</span> Моя адреса <span id="myBadge" class="badge hidden"></span></summary>
+      <div class="addr-grid">
+        <label class="field">Дільниця
+          <span class="combo">
+            <input id="q-filii" type="text" placeholder="Пошук…" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list">
+            <span class="combo-arrow">▾</span>
+            <span class="combo-list" role="listbox" hidden></span>
+          </span>
+          <select id="f-filii" class="hidden"><option value="">—</option></select>
+        </label>
+        <label class="field">Населений пункт
+          <span class="combo">
+            <input id="q-ns" type="text" placeholder="Пошук…" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" disabled>
+            <span class="combo-arrow">▾</span>
+            <span class="combo-list" role="listbox" hidden></span>
+          </span>
+          <select id="f-ns" class="hidden" disabled><option value="">—</option></select>
+        </label>
+        <label class="field">Вулиця
+          <span class="combo">
+            <input id="q-street" type="text" placeholder="Пошук…" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" disabled>
+            <span class="combo-arrow">▾</span>
+            <span class="combo-list" role="listbox" hidden></span>
+          </span>
+          <select id="f-street" class="hidden" disabled><option value="">—</option></select>
+        </label>
+        <label class="field">Будинок
+          <span class="combo">
+            <input id="q-dom" type="text" placeholder="Пошук…" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" disabled>
+            <span class="combo-arrow">▾</span>
+            <span class="combo-list" role="listbox" hidden></span>
+          </span>
+          <select id="f-dom" class="hidden" disabled><option value="">—</option></select>
+        </label>
+      </div>
+      <div class="addr-foot">
+        <span id="addrInfo" class="muted small">Оберіть адресу, щоб підсвітити свою чергу в графіку.</span>
+        <button id="myClear" class="hidden">Скинути все</button>
+      </div>
+      <div id="addrList" class="addr-list"></div>
+      <div id="addrSummary" class="addr-summary"></div>
+      <div id="officialHint" class="official-hint"></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Зміни в графіку</h2>
+      <span id="logCount" class="muted small"></span>
+      <div class="spacer"></div>
+      <button id="logClear">Очистити</button>
+    </div>
+    <ul id="log" class="log"></ul>
+  </section>
+
+  <footer>
+    Дані: <a href="https://off.energy.mk.ua/">off.energy.mk.ua</a> ·
+    <a href="https://www.energy.mk.ua/vidklyuchennya/">https://www.energy.mk.ua/vidklyuchennya/</a><br>
+    Неофіційна сторінка-візуалізація. Остаточну інформацію перевіряйте на сайті обленерго.
+    <div class="credit"><img class="vinyl" src="data:image/png;base64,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" alt="GRAY RS">Додаток створено <a href="https://www.tiktok.com/@_gray_rs_?_r=1&amp;_t=ZS-9BXTiuHQciK">GRAY RS</a>.</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================== config ============================== */
+  var KYIV = "Europe/Kyiv";
+  var API_FALLBACK = "https://off.energy.mk.ua";
+  var JINA = "https://r.jina.ai/";
+  var K = {
+    snap: "mkEnergy.snap.",
+    log: "mkEnergy.log.v1",
+    my: "mkEnergy.my.v1",
+    interval: "mkEnergy.interval.v1",
+    paused: "mkEnergy.paused.v1",
+    date: "mkEnergy.date.v1",
+    transport: "mkEnergy.transport.v1",
+    cache: "mkEnergy.cache.v1",
+    ts: "mkEnergy.ts.v1",
+    notify: "mkEnergy.notify.v1",
+    theme: "mkEnergy.theme.v1",
+    addresses: "mkEnergy.addresses.v1",
+    official: "mkEnergy.official.v1",
+    officialSeen: "mkEnergy.official.seen.v1"
+  };
+
+  var TYPES = {
+    ENABLE:      { cls: "c-enable",   label: "Є світло",                      short: "світло" },
+    PROBABLY_OFF:{ cls: "c-probably", label: "Заживлення/знеструмлення",      short: "заживлення/знеструмлення" },
+    POSSIBLE_OUTAGE:{ cls: "c-possible", label: "Відключення можливе",        short: "можливе відключення" },
+    OFF:         { cls: "c-off",      label: "Прогнозоване відключення",      short: "відключення" },
+    SURE_OFF:    { cls: "c-sure",     label: "Додаткове відключення",         short: "відключення" }
+  };
+
+  var state = {
+    transport: null,      // {base, via} | via: "direct" | "jina"
+    queues: [],
+    timeSeries: [],
+    schedules: [],
+    grids: {},
+    selected: null,
+    addresses: [],        // [{uid, domId, queueId, queueName, label, gav, sgav}]
+    official: { ts: 0, data: {}, error: null }, // дані офіційного API по house_id (тільки APK)
+    officialSeen: {},     // ключі вже показаних офіційних подій
+    officialFresh: {},    // нові події поточної сесії — підсвічуються
+    snapshot: {},         // label -> {savedAt, grid}
+    log: [],
+    interval: 60,
+    paused: false,
+    busy: false,
+    nextAt: 0,
+    lastOk: 0,
+    lastModified: null,
+    stale: false,
+    cachedAt: 0,
+    notify: false,
+    theme: "system",      // system | light | dark
+    tsCache: null,
+    todayLabel: null,
+    error: null,
+    changed: {},          // `${label}|${qid}|${slot}` -> true (only latest diff)
+    lastSlot: -1,
+    lastManual: 0,
+    officialReqAt: 0,
+    refreshTimer: null
+  };
+
+  /* ============================== dom ============================== */
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    dot: $("dot"), updated: $("updated"), next: $("next"),
+    refresh: $("refresh"), pause: $("pause"), appMenu: $("appMenu"),
+    err: $("err"), toast: $("toast"),
+    clock: $("clock"), today: $("today"), nowChips: $("nowChips"), myLine: $("myLine"),
+    addrBox: $("addrBox"), myBadge: $("myBadge"), myClear: $("myClear"), addrInfo: $("addrInfo"),
+    addrList: $("addrList"), addrSummary: $("addrSummary"), officialHint: $("officialHint"),
+    filii: $("f-filii"), ns: $("f-ns"), street: $("f-street"), dom: $("f-dom"),
+    qFilii: $("q-filii"), qNs: $("q-ns"), qStreet: $("q-street"), qDom: $("q-dom"),
+    dateTabs: $("dateTabs"), gridWrap: $("gridWrap"),
+    log: $("log"), logCount: $("logCount"), logClear: $("logClear")
+  };
+
+  /* ============================== helpers ============================== */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* ==================== іконка та встановлення (PWA) ==================== */
+  function makeAppIcon(size) {
+    try {
+      var c = document.createElement("canvas");
+      if (!c || !c.getContext) return "";
+      c.width = c.height = size;
+      var x = c.getContext("2d");
+      var r = Math.round(size * 0.22);
+
+      x.beginPath();
+      x.moveTo(r, 0); x.lineTo(size - r, 0);
+      x.quadraticCurveTo(size, 0, size, r);
+      x.lineTo(size, size - r);
+      x.quadraticCurveTo(size, size, size - r, size);
+      x.lineTo(r, size);
+      x.quadraticCurveTo(0, size, 0, size - r);
+      x.lineTo(0, r);
+      x.quadraticCurveTo(0, 0, r, 0);
+      x.closePath();
+      var bg = x.createLinearGradient(0, 0, size, size);
+      bg.addColorStop(0, "#104c8c");
+      bg.addColorStop(1, "#0b6bcb");
+      x.fillStyle = bg;
+      x.fill();
+
+      var fg = x.createLinearGradient(0, 0, size, size);
+      fg.addColorStop(0, "#ffffff");
+      fg.addColorStop(1, "#cfe9ff");
+      x.fillStyle = fg;
+      x.beginPath();
+      x.moveTo(size * 0.57, size * 0.15);
+      x.lineTo(size * 0.31, size * 0.54);
+      x.lineTo(size * 0.48, size * 0.54);
+      x.lineTo(size * 0.40, size * 0.85);
+      x.lineTo(size * 0.71, size * 0.42);
+      x.lineTo(size * 0.53, size * 0.42);
+      x.closePath();
+      x.fill();
+      return c.toDataURL("image/png");
+    } catch (e) { return ""; }
+  }
+
+  function nativeSystemDark() {
+    // У APK WebView може не бачити системну тему через prefers-color-scheme
+    // (активність має світлу Theme.Material.Light), тому питаємо нативний код.
+    try {
+      var b = (typeof window !== "undefined") ? window.MkEnergyBridge : null;
+      if (b && typeof b.isSystemDark === "function") {
+        var v = b.isSystemDark();
+        if (typeof v === "boolean") return v;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function effectiveDark() {
+    if (state.theme === "dark") return true;
+    if (state.theme === "light") return false;
+    var native = nativeSystemDark();
+    if (native !== null) return native;
+    try {
+      return !!(typeof window !== "undefined" && window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    } catch (e) { return false; }
+  }
+
+  function applyTheme() {
+    var dark = effectiveDark();
+    var root = document.documentElement;
+    var was = root && root.getAttribute && root.getAttribute("data-theme");
+    if (was && was !== (dark ? "dark" : "light") && root.classList) {
+      root.classList.add("theme-anim");
+      setTimeout(function () { root.classList.remove("theme-anim"); }, 450);
+    }
+    if (root && root.setAttribute) root.setAttribute("data-theme", dark ? "dark" : "light");
+    try {
+      var meta = typeof document.querySelector === "function"
+        ? document.querySelector('meta[name="theme-color"]') : null;
+      if (meta && meta.setAttribute) {
+        meta.setAttribute("content", dark ? "#0A0E14" : "#EEF1F6");
+      }
+    } catch (e) {}
+  }
+
+  function setThemeMode(v) {
+    state.theme = (v === "light" || v === "dark") ? v : "system";
+    lsSet(K.theme, state.theme);
+    applyTheme();
+    syncNativeMenuState();
+  }
+
+  function setRefreshInterval(v) {
+    var n = parseInt(v, 10);
+    if (!(n > 0)) n = 60;
+    state.interval = n;
+    lsSet(K.interval, n);
+    if (!state.paused) { state.nextAt = Date.now() + n * 1000; scheduleRefresh(); }
+    renderStatus();
+    syncNativeMenuState();
+  }
+
+  function watchSystemTheme() {
+    try {
+      if (typeof window === "undefined" || !window.matchMedia) return;
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var handler = function () { if (state.theme === "system") applyTheme(); };
+      if (mq.addEventListener) mq.addEventListener("change", handler);
+      else if (mq.addListener) mq.addListener(handler);
+    } catch (e) {}
+  }
+
+  // Нативний код викликає refresh() при зміні системної теми (uiMode).
+  if (typeof window !== "undefined") {
+    window.MkEnergyTheme = { refresh: function () { applyTheme(); } };
+  }
+
+  /* ===== меню: JS-API для кнопки ⋯ у шапці ===== */
+  function syncNativeMenuState() {
+    try {
+      var b = energyBridge();
+      if (b && typeof b.syncMenuState === "function" && typeof window.MkEnergyMenu !== "undefined") {
+        b.syncMenuState(window.MkEnergyMenu.current());
+      }
+    } catch (e) {}
+  }
+
+  if (typeof window !== "undefined") {
+    window.MkEnergyMenu = {
+      current: function () {
+        return JSON.stringify({ theme: state.theme, interval: state.interval, dark: effectiveDark() });
+      },
+      setTheme: function (v) { setThemeMode(v); },
+      setInterval: function (v) { setRefreshInterval(v); }
+    };
+  }
+
+  function setupPWA() {
+    try {
+      var i192 = makeAppIcon(192);
+      var i512 = makeAppIcon(512);
+      if (!i192 || !i512) return;
+
+      var fav = $("favicon"), apple = $("appleIcon");
+      if (fav) fav.href = i192;
+      if (apple) apple.href = i192;
+
+      var manifest = {
+        name: "Графік відключень · Миколаївобленерго",
+        short_name: "Світло МК",
+        start_url: location.href,
+        scope: "./",
+        display: "standalone",
+        background_color: effectiveDark() ? "#0f1620" : "#f2f5f9",
+        theme_color: effectiveDark() ? "#0f1620" : "#104c8c",
+        icons: [
+          { src: i192, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: i512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+      var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      var link = $("manifestLink");
+      if (link && URL && URL.createObjectURL) link.href = URL.createObjectURL(blob);
+    } catch (e) {}
+  }
+
+  var kyivFmt = null;
+  try {
+    kyivFmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: KYIV, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    });
+  } catch (e) { kyivFmt = null; }
+
+  function kyivParts(d) {
+    d = d || new Date();
+    if (kyivFmt) {
+      var o = {};
+      kyivFmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+      return { y: +o.year, m: +o.month, d: +o.day, H: (+o.hour) % 24, M: +o.minute, S: +o.second };
+    }
+    return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), H: d.getHours(), M: d.getMinutes(), S: d.getSeconds() };
+  }
+  function kyivDateLabel(d) { var p = kyivParts(d); return pad2(p.d) + "." + pad2(p.m) + "." + p.y; }
+  function dateLabelNum(label) {
+    var p = String(label || "").split(".");
+    if (p.length !== 3) return 0;
+    return (parseInt(p[2], 10) || 0) * 10000 + (parseInt(p[1], 10) || 0) * 100 + (parseInt(p[0], 10) || 0);
+  }
+  function kyivClock(d) { var p = kyivParts(d); return pad2(p.H) + ":" + pad2(p.M) + ":" + pad2(p.S); }
+  function kyivHM(d) { var p = kyivParts(d); return pad2(p.H) + ":" + pad2(p.M); }
+  function slotNow() {
+    var p = kyivParts(new Date());
+    return Math.floor((p.H * 60 + p.M) / 30);
+  }
+  function hhmm(t) { return String(t).slice(0, 5); }
+  function queueCompare(a, b) {
+    function key(n) { return String(n).split(".").map(function (x) { return parseInt(x, 10) || 0; }); }
+    var ka = key(a.name), kb = key(b.name);
+    for (var i = 0; i < Math.max(ka.length, kb.length); i++) {
+      var d = (ka[i] || 0) - (kb[i] || 0);
+      if (d) return d;
+    }
+    return String(a.name).localeCompare(String(b.name));
+  }
+
+  /* ============================== storage ============================== */
+  function lsGet(key, fallback) {
+    try { var v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); }
+    catch (e) { return fallback; }
+  }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function loadStored() {
+    state.interval = lsGet(K.interval, 60) || 60;
+    state.paused = !!lsGet(K.paused, false);
+    state.notify = !!lsGet(K.notify, false);
+    state.theme = lsGet(K.theme, "system");
+    if (state.theme !== "light" && state.theme !== "dark") state.theme = "system";
+    state.addresses = lsGet(K.addresses, null);
+    if (!Array.isArray(state.addresses)) state.addresses = [];
+    // миграция со старой версии с одной адресой
+    if (!state.addresses.length) {
+      var old = lsGet(K.my, null);
+      if (old && old.queueId) state.addresses = [old];
+    }
+    state.addresses.forEach(function (a) {
+      if (!a.uid) a.uid = "a" + Date.now() + Math.floor(Math.random() * 100000);
+    });
+    if (state.addresses.length) lsSet(K.addresses, state.addresses);
+    state.picked = lsGet("mkEnergy.myQueue.v1", null);   // черга, обрана дотиком
+    var of = lsGet(K.official, null);
+    if (of && of.data && typeof of.data === "object") {
+      state.official = { ts: Number(of.ts) || 0, data: of.data, error: of.error || null };
+    }
+    var seen0 = lsGet(K.officialSeen, null);
+    if (!seen0 || typeof seen0 !== "object" || Array.isArray(seen0)) seen0 = {};
+    // Перший запуск: старий кеш не вважаємо «новим».
+    if (!Object.keys(seen0).length && Object.keys(state.official.data).length) {
+      seen0 = officialKeys(state.official.data);
+      lsSet(K.officialSeen, seen0);
+    }
+    state.officialSeen = seen0;
+    state.officialFresh = {};
+    state.log = lsGet(K.log, []) || [];
+    if (!Array.isArray(state.log)) state.log = [];
+
+    state.tsCache = lsGet(K.ts, null);
+    if (!state.tsCache || !Array.isArray(state.tsCache.data) || !state.tsCache.data.length) state.tsCache = null;
+
+    // load snapshots + prune older than 7 days
+    try {
+      var now = Date.now();
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var key = localStorage.key(i);
+        if (!key || key.indexOf(K.snap) !== 0) continue;
+        var val = null;
+        try { val = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+        if (!val || !val.savedAt || now - val.savedAt > 7 * 864e5) { lsDel(key); continue; }
+        state.snapshot[key.slice(K.snap.length)] = val;
+      }
+    } catch (e) {}
+  }
+  function saveSnapshot(label, snap) { lsSet(K.snap + label, snap); }
+  function saveLog() {
+    if (state.log.length > 300) state.log.length = 300;
+    lsSet(K.log, state.log);
+  }
+
+  /* ============================== transport ============================== */
+  // Сайт обленерго віддає ДВА заголовки Access-Control-Allow-Origin ("*" і
+  // "energy.mk.ua"), а браузери таке відхиляють. Тому шляхів до даних кілька:
+  //   1) base:"" + direct       — свій сервер (serve.py проксіює /api/*), CORS не діє;
+  //   2) API_FALLBACK + direct  — прямий запит до сайту (якщо колись полагодять CORS);
+  //   3) API_FALLBACK + jina    — публічний проксі-читалка r.jina.ai з коректним CORS.
+  function candidateTransports() {
+    var out = [];
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      out.push({ base: "", via: "direct" });
+    }
+    out.push({ base: API_FALLBACK, via: "direct" });
+    out.push({ base: API_FALLBACK, via: "jina" });
+    return out;
+  }
+
+  function sameTransport(a, b) {
+    return !!a && !!b && a.base === b.base && a.via === b.via;
+  }
+
+  function cacheBust() {
+    // «корзина» в 15 секунд: не смикаємо origin на кожен тик, але дані свіжі
+    return "_=" + Math.floor(Date.now() / 15000);
+  }
+
+  function parseJinaBody(text) {
+    var marker = "Markdown Content:";
+    var i = text.indexOf(marker);
+    var body = (i >= 0 ? text.slice(i + marker.length) : text).trim();
+    // про всяк випадок прибираємо markdown-обгортку ```json … ```
+    body = body.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "").trim();
+    var lm = null;
+    var m = text.match(/^Published Time:\s*(.+)$/m);
+    if (m) {
+      var d = new Date(m[1].trim());
+      if (!isNaN(d.getTime())) lm = d.toISOString();
+    }
+    return { body: body, lastModified: lm };
+  }
+
+  function transportURL(tr, path) {
+    var sep = path.indexOf("?") >= 0 ? "&" : "?";
+    var target = API_FALLBACK + path + sep + cacheBust();
+    if (tr.via === "jina") return JINA + target;
+    return tr.base + path + sep + cacheBust();
+  }
+
+  function getJSON(tr, path) {
+    return fetch(transportURL(tr, path), { cache: "no-store", mode: "cors" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status + " · " + path);
+      var lm = null;
+      try { lm = r.headers.get("last-modified"); } catch (e) {}
+      if (tr.via === "jina") {
+        return r.text().then(function (text) {
+          var parsed = parseJinaBody(text);
+          var data;
+          try { data = JSON.parse(parsed.body); }
+          catch (e) { throw new Error("Проксі повернув не JSON · " + path); }
+          return { data: data, lastModified: parsed.lastModified || lm };
+        });
+      }
+      return r.json().then(function (data) { return { data: data, lastModified: lm }; });
+    });
+  }
+
+  function resolveTransport() {
+    var cands = candidateTransports();
+    var saved = lsGet(K.transport, null);
+    if (saved && saved.via && typeof saved.base === "string") {
+      cands = cands.filter(function (c) { return !sameTransport(c, saved); });
+      cands.unshift(saved);
+    }
+    var i = 0;
+    function next() {
+      if (i >= cands.length) {
+        return Promise.reject(new Error("API недоступне: не спрацював жоден із " + cands.length + " способів"));
+      }
+      var tr = cands[i++];
+      return getJSON(tr, "/api/schedule/time-series").then(function (res) {
+        if (!Array.isArray(res.data) || !res.data.length) throw new Error("Некоректні дані");
+        state.transport = tr;
+        lsSet(K.transport, tr);
+        // результат перевірки вже є — зберігаємо сітку слотів, щоб не запитувати її вдруге
+        state.tsCache = { at: Date.now(), data: res.data, lm: res.lastModified || null };
+        lsSet(K.ts, state.tsCache);
+        return tr;
+      }, function () { return next(); });
+    }
+    return next();
+  }
+
+  var resolving = null;
+  function ensureTransport() {
+    if (state.transport) return Promise.resolve(state.transport);
+    if (!resolving) {
+      resolving = resolveTransport().then(
+        function (tr) { resolving = null; return tr; },
+        function (err) { resolving = null; throw err; }
+      );
+    }
+    return resolving;
+  }
+
+  function api(path, retried) {
+    return ensureTransport().then(function (tr) {
+      return getJSON(tr, path).catch(function (err) {
+        if (retried) throw err;
+        // транспорт міг зламатися (наприклад, ліміт r.jina.ai) — пробуємо інші
+        if (sameTransport(state.transport, tr)) {
+          state.transport = null;
+          lsDel(K.transport);
+        }
+        return api(path, true);
+      });
+    });
+  }
+
+  /* ============================== model ============================== */
+  function parseSchedules(list) {
+    var map = {};
+    (list || []).forEach(function (item) {
+      if (!item) return;
+      var label = kyivDateLabel(new Date(item.from));
+      if (!map[label]) map[label] = { label: label, date: new Date(item.from).getTime(), series: [], ids: [] };
+      if (Array.isArray(item.series)) map[label].series = map[label].series.concat(item.series);
+      map[label].ids.push(item.id);
+    });
+    var arr = Object.keys(map).map(function (k) { return map[k]; });
+    arr.sort(function (a, b) { return a.date - b.date; });
+
+    // make sure today is present (as site does), even if API has no data yet
+    var today = kyivDateLabel(new Date());
+    if (!arr.some(function (s) { return s.label === today; })) {
+      arr.push({ label: today, date: Date.now(), series: [], ids: [] });
+      arr.sort(function (a, b) { return a.date - b.date; });
+    }
+    return arr;
+  }
+
+  function buildGrid(series) {
+    var tsIndex = {};
+    state.timeSeries.forEach(function (t, i) { tsIndex[t.id] = i; });
+    var grid = {};
+    // null = слот ще не заданий рядком графика (не плутати з явним ENABLE).
+    state.queues.forEach(function (q) { grid[q.id] = new Array(state.timeSeries.length).fill(null); });
+
+    (series || []).forEach(function (row) {
+      if (!row) return;
+      var qid = row.outage_queue_id, ti = tsIndex[row.time_series_id];
+      if (ti === undefined || !grid[qid]) return;
+      // Як і на офсайті: SURE_OFF не перезаписується, а POSSIBLE_OUTAGE
+      // не замінює вже визначений статус, але заповнює порожній слот.
+      var cur = grid[qid][ti];
+      if (cur == null || (cur !== "SURE_OFF" && row.type !== "POSSIBLE_OUTAGE")) {
+        grid[qid][ti] = row.type;
+      }
+    });
+    return grid;
+  }
+
+  function diffGrids(prev, next) {
+    var events = [];
+    var ids = Object.keys(next);
+    ids.forEach(function (qid) {
+      var a = prev[qid] || [], b = next[qid] || [];
+      var i = 0;
+      while (i < b.length) {
+        var from = a[i] == null ? "ENABLE" : a[i];
+        var to = b[i] == null ? "ENABLE" : b[i];
+        if (from === to) { i++; continue; }
+        var j = i;
+        while (j + 1 < b.length) {
+          var f2 = a[j + 1] == null ? "ENABLE" : a[j + 1];
+          var t2 = b[j + 1] == null ? "ENABLE" : b[j + 1];
+          if (f2 !== from || t2 !== to) break;
+          j++;
+        }
+        events.push({ queueId: qid, from: from, to: to, start: i, end: j });
+        i = j + 1;
+      }
+    });
+    return events;
+  }
+
+  function queueName(qid) {
+    for (var i = 0; i < state.queues.length; i++) {
+      if (String(state.queues[i].id) === String(qid)) return state.queues[i].name;
+    }
+    return String(qid);
+  }
+
+  function currentSchedule() {
+    var s = null;
+    for (var i = 0; i < state.schedules.length; i++) {
+      if (state.schedules[i].label === state.selected) { s = state.schedules[i]; break; }
+    }
+    return s || state.schedules[0] || null;
+  }
+
+  function isToday(label) { return label === kyivDateLabel(new Date()); }
+
+  function typeAt(label, qid, slot) {
+    var g = state.grids[label];
+    if (!g || !g[qid]) return "ENABLE";
+    return g[qid][slot] || "ENABLE";
+  }
+
+  /* ============================== fetch cycle ============================== */
+  function fetchTimeSeries() {
+    var c = state.tsCache;
+    var fresh = c && Array.isArray(c.data) && c.data.length &&
+      Date.now() - (c.at || 0) < 6 * 3600e3;
+    if (fresh) return Promise.resolve({ data: c.data, lastModified: c.lm || null, cached: true });
+
+    return api("/api/schedule/time-series").then(function (res) {
+      if (Array.isArray(res.data) && res.data.length) {
+        state.tsCache = { at: Date.now(), data: res.data, lm: res.lastModified || null };
+        lsSet(K.ts, state.tsCache);
+      }
+      return res;
+    }, function (err) {
+      // якщо проксі/мережа відпали — беремо навіть застарілу сітку слотів
+      if (c && Array.isArray(c.data) && c.data.length) {
+        return { data: c.data, lastModified: c.lm || null, cached: true };
+      }
+      throw err;
+    });
+  }
+
+  function loadCache() {
+    var c = lsGet(K.cache, null);
+    if (!c || !c.at || !Array.isArray(c.schedulesRaw) || !c.schedulesRaw.length) return null;
+    if (Date.now() - c.at > 7 * 864e5) { lsDel(K.cache); return null; }
+    return c;
+  }
+
+  function saveCache(payload) {
+    state.cachedAt = Date.now();
+    lsSet(K.cache, {
+      at: state.cachedAt,
+      schedulesRaw: payload.schedulesRaw,
+      queues: payload.queues
+    });
+  }
+
+  function applyPayload(payload, meta) {
+    meta = meta || {};
+    var ts = (payload.ts || []).slice();
+    var qs = (payload.queues || []).slice();
+
+    ts.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+    qs.sort(queueCompare);
+
+    var schedules = parseSchedules(payload.schedulesRaw || []);
+
+    // keep selection if possible; switch to today after midnight rollover
+    var today = kyivDateLabel(new Date());
+    if (state.todayLabel && state.todayLabel !== today) state.selected = today;
+    state.todayLabel = today;
+
+    var haveSelected = schedules.some(function (s) { return s.label === state.selected; });
+    if (!haveSelected) {
+      state.selected = (schedules.some(function (s) { return s.label === today; }))
+        ? today
+        : schedules[schedules.length - 1].label;
+    }
+
+    state.timeSeries = ts;
+    state.queues = qs;
+
+    var newGrids = {};
+    schedules.forEach(function (s) { newGrids[s.label] = buildGrid(s.series); });
+
+    // diff vs previous snapshots
+    var events = [];
+    schedules.forEach(function (s) {
+      var prev = state.snapshot[s.label];
+      if (!meta.hydrate && prev && prev.grid) {
+        var evs = diffGrids(prev.grid, newGrids[s.label]);
+        evs.forEach(function (e) {
+          var t1 = ts[e.start] ? hhmm(ts[e.start].start) : "?";
+          var t2 = ts[e.end] ? hhmm(ts[e.end].end) : "?";
+          events.push({
+            at: Date.now(),
+            date: s.label,
+            queueId: e.queueId,
+            q: queueName(e.queueId),
+            range: t1 + "–" + t2,
+            startSlot: e.start,
+            endSlot: e.end,
+            from: e.from,
+            to: e.to
+          });
+        });
+      }
+      state.snapshot[s.label] = { savedAt: Date.now(), grid: newGrids[s.label] };
+      if (!meta.hydrate) saveSnapshot(s.label, state.snapshot[s.label]);
+    });
+
+    state.grids = newGrids;
+    state.schedules = schedules;
+
+    // highlight + log changes
+    state.changed = {};
+    if (events.length) {
+      events.slice(0, 80).forEach(function (e) {
+        state.log.unshift({ at: e.at, date: e.date, q: e.q, range: e.range, from: e.from, to: e.to });
+        markChanged(e.date, e.queueId, e.startSlot, e.endSlot);
+      });
+      saveLog();
+      showToast(events);
+      if (!meta.hydrate) notifyUser(events);
+    }
+
+    lsSet(K.date, state.selected);
+    render();
+    return events;
+  }
+
+  function hydrateFromCache() {
+    var c = loadCache();
+    if (!c) return false;
+    var ts = state.tsCache && state.tsCache.data;
+    if (!Array.isArray(ts) || !ts.length) return false;
+    state.cachedAt = c.at;
+    state.stale = true;
+    applyPayload({ schedulesRaw: c.schedulesRaw, ts: ts, queues: c.queues || [] }, { hydrate: true });
+    return true;
+  }
+
+  function refresh(opts) {
+    opts = opts || {};
+    var now = Date.now();
+    if (state.busy) return;
+    if (!opts.manual && document.hidden) return;
+    if (opts.manual) {
+      // антидребезг только для ручных нажатий, автообновление не блокирует кнопку
+      if (now - state.lastManual < 1500) return;
+      state.lastManual = now;
+    }
+
+    state.busy = true;
+    el.refresh.disabled = true;
+    el.refresh.textContent = "Оновлення…";
+
+    ensureTransport().then(function () {
+      return Promise.all([
+        api("/api/v2/schedule/active"),
+        fetchTimeSeries(),
+        api("/api/outage-queue/by-type/3")
+      ]);
+    }).then(function (res) {
+      var payload = {
+        schedulesRaw: res[0].data || [],
+        ts: res[1].data || [],
+        queues: res[2].data || []
+      };
+      if (!Array.isArray(payload.ts) || !payload.ts.length) throw new Error("Порожній список часових слотів");
+
+      state.error = null;
+      state.stale = false;
+      state.lastOk = Date.now();
+      state.lastModified = res[0].lastModified || res[1].lastModified || null;
+
+      applyPayload(payload, {});
+      saveCache(payload);
+      hideError();
+      renderStatus();
+      refreshOfficial();
+    }).catch(function (err) {
+      state.error = err && err.message ? err.message : String(err);
+      // якщо дані вже є — показуємо їх із попередженням, а не порожній екран
+      state.stale = !!(state.lastOk || state.cachedAt);
+      renderStatus();
+      if (state.stale) showWarn(state.error); else showError();
+    }).then(function () {
+      state.busy = false;
+      el.refresh.disabled = false;
+      el.refresh.textContent = "Оновити";
+      // при лимиті проксі (429) має сенс повторити скоріше, ніж чекати весь інтервал
+      var wait = state.error && /HTTP 429/.test(state.error) ? 20000 : state.interval * 1000;
+      state.nextAt = Date.now() + wait;
+      scheduleRefresh();
+      renderStatus();
+    });
+  }
+
+  function markChanged(label, qid, fromSlot, toSlot) {
+    if (qid == null) return;
+    for (var k = fromSlot; k <= toSlot; k++) state.changed[label + "|" + qid + "|" + k] = true;
+  }
+
+  function scheduleRefresh() {
+    clearTimeout(state.refreshTimer);
+    if (state.paused) return;
+    state.refreshTimer = setTimeout(function () { refresh({ manual: false }); }, Math.max(1000, state.nextAt - Date.now()));
+  }
+
+  /* ============================== rendering ============================== */
+  function render() {
+    renderStatus();
+    renderNow();
+    renderTabs();
+    renderGrid();
+    renderLog();
+    renderMyBadge();
+    renderAddressList();
+  }
+
+  function banner(kind, html) {
+    el.err.classList.remove("hidden");
+    el.err.classList.remove("err");
+    el.err.classList.remove("warn");
+    el.err.classList.add(kind);
+    el.err.innerHTML = "<div>" + html + "</div><button class=\"x\" title=\"Закрити\">×</button>";
+    el.err.querySelector(".x").onclick = function () { el.err.classList.add("hidden"); };
+  }
+
+  function showError() {
+    banner("err",
+      "<b>Не вдалося отримати дані.</b> " + esc(state.error) +
+      (state.lastOk ? " Останні успішні дані: " + kyivClock(new Date(state.lastOk)) + "." : "") +
+      "<br><span class=\"small\">Сторінка автоматично пробує кілька способів отримання даних. " +
+      "Якщо жоден не відповів — перевірте інтернет або спробуйте за хвилину. " +
+      "Дані також є на <a href=\"https://off.energy.mk.ua/\" target=\"_blank\" rel=\"noopener\">самому сайті</a>.</span>");
+  }
+
+  function showWarn(reason) {
+    var when = state.lastOk || state.cachedAt;
+    banner("warn",
+      "<b>Показано останні збережені дані" + (when ? " від " + kyivClock(new Date(when)) : "") + ".</b> " +
+      "Оновити зараз не вдалося: " + esc(reason) +
+      "<br><span class=\"small\">Сторінка продовжує спроби у фоні й оновить таблицю сама, щойно зв'язок повернеться.</span>");
+  }
+  function hideError() { el.err.classList.add("hidden"); }
+
+  /* ============================ notifications ============================ */
+  // У APK нативні сповіщення приходять із NotifyWorker — HTML лише вмикає/вимикає їх.
+  function energyBridge() {
+    if (typeof window === "undefined") return null;
+    var b = window.MkEnergyBridge;
+    if (!b || typeof b.setNotifications !== "function") return null;
+    return b;
+  }
+
+  /* ================== офіційні відключення по адресах (APK) ================== */
+  // API обленерго приймає лише POST і закритий CORS — запит робить нативний код.
+  function officialBridge() {
+    if (typeof window === "undefined") return null;
+    var b = window.MkEnergyBridge;
+    if (!b || typeof b.fetchOfficial !== "function") return null;
+    return b;
+  }
+
+  // Нативні фонові перевірки мають знати ті самі адреси, що й сторінка.
+  function syncNativeAddresses() {
+    var b = officialBridge();
+    if (!b || typeof b.setAddresses !== "function") return;
+    try {
+      var list = state.addresses.map(function (a) {
+        return {
+          domId: String(a.domId || ""),
+          label: String(a.label || ""),
+          queueId: String(a.queueId || "")
+        };
+      }).filter(function (a) {
+        return a.domId && a.domId !== "undefined" && a.domId !== "null";
+      });
+      if (state.picked) list.push({ domId: "", label: "", queueId: String(state.picked) });
+      b.setAddresses(JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  if (typeof window !== "undefined") {
+    window.MkEnergyOfficial = {
+      cb: function (res) {
+        if (!res || typeof res !== "object" || !res.data) return;
+        if (state.official.ts && Number(res.ts) < state.official.ts) return;
+        state.official = { ts: Number(res.ts) || Date.now(), data: res.data, error: res.error || null };
+        lsSet(K.official, state.official);
+        trackOfficialFresh(res.data);
+        try {
+          var nb = officialBridge();
+          if (nb && typeof nb.reportOfficial === "function") nb.reportOfficial(JSON.stringify(res));
+        } catch (e) {}
+        render();
+      }
+    };
+  }
+
+  function refreshOfficial(force) {
+    var b = officialBridge();
+    if (!b || !state.addresses.length) return;
+    var now = Date.now();
+    if (!force && now - (state.officialReqAt || 0) < 5000) return;
+    state.officialReqAt = now;
+    var ids = [], seen = {};
+    state.addresses.forEach(function (a) {
+      var id = String(a.domId || "");
+      if (id && id !== "undefined" && id !== "null" && !seen[id]) { seen[id] = 1; ids.push(id); }
+    });
+    if (!ids.length) return;
+    var day = state.selected || kyivDateLabel(new Date());
+    try { b.fetchOfficial(JSON.stringify(ids), day); } catch (e) {}
+  }
+
+  function isoHM(s) {
+    if (!s) return "?";
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? "?" : kyivHM(d);
+  }
+
+  var OFFICIAL_TYPES = {
+    AVARIYA: "аварія",
+    PLAN: "планове відключення",
+    GAO: "ГПВ"
+  };
+
+  function officialEventKey(domId, it) {
+    return [String(domId), String(it && it.id != null ? it.id : ""),
+      String((it && it.type) || ""), String((it && it.start) || ""),
+      String((it && it.finish) || ""), String((it && it.reason) || "")].join("|");
+  }
+
+  function officialKeys(data) {
+    var out = {};
+    if (!data) return out;
+    Object.keys(data).forEach(function (domId) {
+      var arr = data[domId];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (it) { out[officialEventKey(domId, it)] = true; });
+    });
+    return out;
+  }
+
+  /** Позначаємо нові події: червона для аварії, зелена для планових. */
+  function trackOfficialFresh(data) {
+    var keys = officialKeys(data);
+    Object.keys(keys).forEach(function (k) {
+      if (!state.officialSeen[k]) state.officialFresh[k] = true;
+    });
+    state.officialSeen = keys;
+    lsSet(K.officialSeen, keys);
+  }
+
+  function officialHtml(a) {
+    if (!state.official || !state.official.data) return "";
+    var domId = String(a.domId);
+    var raw = state.official.data[domId];
+    if (!Array.isArray(raw)) return "";
+    // Не показуємо події, що закінчились більше 30 хвилин тому.
+    var nowMs = Date.now();
+    var arr = raw.filter(function (it) {
+      var f = new Date(it && it.finish).getTime();
+      return isNaN(f) || f >= nowMs - 30 * 60 * 1000;
+    });
+    if (!arr.length) {
+      return "<div class=\"official-box\"><div class=\"off-note\"><span class=\"tag\">Офіційно:</span> відключень не зафіксовано</div></div>";
+    }
+    var today = kyivDateLabel(new Date());
+    var anyFresh = false;
+    var anyAlert = false;
+    var parts = arr.map(function (it) {
+      var type = OFFICIAL_TYPES[it.type] || it.type || "відключення";
+      var day = kyivDateLabel(new Date(it.start));
+      var prefix = day === today ? "" : day + " ";
+      var range = isoHM(it.start) + "–" + isoHM(it.finish);
+      var why = it.reason ? " · " + it.reason : "";
+      var alert = it.type === "AVARIYA";
+      var fresh = !!state.officialFresh[officialEventKey(domId, it)];
+      if (fresh) anyFresh = true;
+      if (alert) anyAlert = true;
+      var cls = [];
+      if (alert) cls.push("bad");
+      if (fresh) cls.push(alert ? "new-bad" : "new-good");
+      var clsAttr = cls.length ? " class=\"" + cls.join(" ") + "\"" : "";
+      return "<span" + clsAttr + ">" + esc(prefix) + esc(type) + " " + esc(range) + esc(why) + "</span>";
+    });
+    var boxCls = "official-box" +
+      (anyFresh ? (anyAlert ? " fresh-alert" : " fresh-ok") : "");
+    var badge = anyFresh
+      ? "<span class=\"fresh-badge\">" + (anyAlert ? "НОВА АВАРІЯ" : "НОВЕ") + "</span> "
+      : "";
+    return "<div class=\"" + boxCls + "\"><div class=\"off-note\"><span class=\"tag\">Офіційно:</span> " +
+      badge + parts.join("; ") + "</div></div>";
+  }
+
+  function notifyAPI() {
+    if (typeof window !== "undefined" && window.Notification) return window.Notification;
+    if (typeof Notification !== "undefined") return Notification;
+    return null;
+  }
+
+  function updateNotifyButton() {
+    if (!el.notify) return;
+    var bridge = energyBridge();
+    var on;
+    if (bridge) {
+      on = !!state.notify;
+    } else {
+      var N = notifyAPI();
+      var supported = !!(N && N.requestPermission && N.permission !== undefined);
+      on = supported && state.notify && N.permission === "granted";
+    }
+    if (on) el.notify.classList.add("on"); else el.notify.classList.remove("on");
+    el.notify.setAttribute("aria-pressed", on ? "true" : "false");
+    if (bridge) {
+      el.notify.title = on
+        ? "Сповіщення про зміни увімкнено (натисніть, щоб вимкнути)"
+        : "Натисніть, щоб отримувати сповіщення про зміни";
+    } else {
+      var N2 = notifyAPI();
+      var supported2 = !!(N2 && N2.requestPermission && N2.permission !== undefined);
+      if (!supported2) el.notify.title = "Системні сповіщення недоступні в цьому браузері";
+      else if (N2.permission === "denied") el.notify.title = "Сповіщення заборонено — дозвольте їх у налаштуваннях Chrome";
+      else if (on) el.notify.title = "Системні сповіщення увімкнено (натисніть, щоб вимкнути)";
+      else el.notify.title = "Увімкнути системні сповіщення про зміни";
+    }
+  }
+
+  function notifyBlockedNote() {
+    showToastNote("Сповіщення заблоковано. У Chrome відкрийте chrome://settings/content/notifications і дозвольте цю сторінку (для file:// — file:///*), потім натисніть 🔔 ще раз.");
+  }
+
+  function enableNotify() {
+    var bridge = energyBridge();
+    if (bridge) {
+      var next = !state.notify;
+      state.notify = next;
+      lsSet(K.notify, next);
+      try { bridge.setNotifications(next); } catch (e) {}
+      if (next) {
+        try {
+          if (typeof bridge.testNotification === "function") bridge.testNotification();
+        } catch (e) {}
+        try {
+          if (typeof bridge.checkNow === "function") bridge.checkNow();
+        } catch (e) {}
+        showToastNote("Сповіщення про зміни увімкнено. Прийде тестове і подальші — при зміні графіка.");
+      } else {
+        showToastNote("Сповіщення про зміни вимкнено. Зміни й далі будуть у таблиці та в журналі.");
+      }
+      updateNotifyButton();
+      return;
+    }
+
+    var N = notifyAPI();
+    if (!N || !N.requestPermission) {
+      showToastNote("Цей браузер не підтримує системні сповіщення. Зміни й так з'являться тостами на сторінці та в журналі.");
+      return;
+    }
+    if (N.permission === "denied") { notifyBlockedNote(); return; }
+
+    if (state.notify && N.permission === "granted") {
+      state.notify = false;
+      lsSet(K.notify, false);
+      updateNotifyButton();
+      showToastNote("Системні сповіщення вимкнено. Зміни й далі будуть у тостах і журналі.");
+      return;
+    }
+
+    var handled = false;
+    function handle(perm) {
+      if (handled) return;
+      handled = true;
+      if (perm !== "granted") { notifyBlockedNote(); return; }
+      // Деякі мобільні браузери дають дозвіл, але не вміють показувати Notification()
+      try {
+        var test = new N("Графік відключень", {
+          body: "Сповіщення увімкнено.", lang: "uk", tag: "mk-energy-test"
+        });
+        if (test && test.close) setTimeout(function () { try { test.close(); } catch (e) {} }, 3000);
+        state.notify = true;
+        lsSet(K.notify, true);
+        updateNotifyButton();
+        showToastNote("Системні сповіщення увімкнено — тост з'явиться і при зміні графіка.");
+      } catch (err) {
+        state.notify = false;
+        lsSet(K.notify, false);
+        updateNotifyButton();
+        showToastNote("Цей браузер не показує системні тости (Android Chrome — лише з PWA/сервером пуша). Зміни будуть у тостах на сторінці.");
+      }
+    }
+
+    try {
+      var p = N.requestPermission(handle); // callback для старих браузерів
+      if (p && typeof p.then === "function") p.then(handle)["catch"](function () { notifyBlockedNote(); });
+    } catch (e) { notifyBlockedNote(); }
+  }
+
+  function notifyUser(events) {
+    // У APK сповіщення надсилає NotifyWorker — подвійних тостів не потрібно.
+    if (energyBridge()) return;
+    var N = notifyAPI();
+    if (!state.notify || !N || N.permission !== "granted") return;
+    var e = events[0], n = events.length;
+    function short(v) { return TYPES[v] ? TYPES[v].short : v; }
+    var body = "Черга " + e.q + ", " + e.range + ": " + short(e.from) + " → " + short(e.to);
+    if (n > 1) body += "\nІ ще " + (n - 1) + " " + plural(n - 1, "зміна", "зміни", "змін") + ".";
+    try {
+      var note = new N("Графік відключень: зміни", {
+        body: body, lang: "uk", tag: "mk-energy-v1", renotify: false
+      });
+      note.onclick = function () {
+        try { window.focus(); } catch (x) {}
+        goToChange(e);
+        try { note.close(); } catch (x) {}
+      };
+      setTimeout(function () { try { note.close(); } catch (x) {} }, 15000);
+    } catch (err) {
+      state.notify = false;
+      lsSet(K.notify, false);
+      updateNotifyButton();
+      showToastNote("Системні сповіщення недоступні в цьому браузері — зміни лишаються в тостах і журналі.");
+    }
+  }
+
+  var toastTimer = null;
+  function showToast(events) {
+    var n = events.length;
+    var first = events[0];
+    var text = "Графік змінився: " + n + " " + plural(n, "зміна", "зміни", "змін") + ". " +
+      "Останнє: черга " + esc(first.q) + ", " + esc(first.range) + " — " +
+      esc(TYPES[first.from] ? TYPES[first.from].short : first.from) + " → " +
+      esc(TYPES[first.to] ? TYPES[first.to].short : first.to);
+    el.toast.innerHTML = "<div>" + text + "</div>" +
+      "<button class=\"act\" title=\"Показати зміну в таблиці\">До змін</button>" +
+      "<button class=\"x\" title=\"Закрити\">×</button>";
+    el.toast.classList.remove("hidden");
+    el.toast.querySelector(".x").onclick = function () { el.toast.classList.add("hidden"); };
+    el.toast.querySelector(".act").onclick = function () {
+      el.toast.classList.add("hidden");
+      goToChange(first);
+    };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.add("hidden"); }, 30000);
+  }
+
+  function showToastNote(text) {
+    el.toast.innerHTML = "<div>" + esc(text) + "</div><button class=\"x\" title=\"Закрити\">×</button>";
+    el.toast.classList.remove("hidden");
+    el.toast.querySelector(".x").onclick = function () { el.toast.classList.add("hidden"); };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.add("hidden"); }, 15000);
+  }
+
+  function goToChange(e) {
+    if (!e) return;
+    if (e.date && state.selected !== e.date &&
+        state.schedules.some(function (s) { return s.label === e.date; })) {
+      state.selected = e.date;
+      lsSet(K.date, state.selected);
+      render();
+    }
+    var rows = el.gridWrap.querySelectorAll("tbody tr");
+    var slot = Math.max(0, parseInt(e.startSlot, 10) || 0);
+    if (!rows[slot]) return;
+    var cell = null;
+    Array.prototype.forEach.call(rows[slot].querySelectorAll("td"), function (td) {
+      if (String(td.getAttribute("data-qid")) === String(e.queueId)) cell = td;
+    });
+    if (!cell) return;
+    try {
+      cell.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    } catch (x) {
+      el.gridWrap.scrollTop = Math.max(0, cell.offsetTop - el.gridWrap.clientHeight / 2);
+      el.gridWrap.scrollLeft = Math.max(0, cell.offsetLeft - el.gridWrap.clientWidth / 2);
+    }
+    cell.classList.add("flash");
+    setTimeout(function () { cell.classList.remove("flash"); }, 2500);
+  }
+
+  function plural(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+  }
+
+  function renderStatus() {
+    if (state.stale && (state.lastOk || state.cachedAt)) {
+      el.dot.className = "dot wait";
+      el.updated.textContent = "Дані від " + kyivClock(new Date(state.lastOk || state.cachedAt));
+    } else if (state.error) {
+      el.dot.className = "dot err";
+      el.updated.textContent = "Немає зв'язку";
+    } else if (!state.lastOk) {
+      el.dot.className = "dot wait";
+      el.updated.textContent = "Завантаження…";
+    } else {
+      el.dot.className = "dot ok";
+      el.updated.textContent = "Оновлено " + kyivClock(new Date(state.lastOk));
+    }
+
+    var parts = [];
+    if (state.lastModified) {
+      var lm = new Date(state.lastModified);
+      if (!isNaN(lm)) parts.push("дані сервера " + kyivHM(lm));
+    }
+    if (state.paused) parts.push("автооновлення на паузі");
+    else if (state.nextAt) {
+      var left = Math.max(0, Math.ceil((state.nextAt - Date.now()) / 1000));
+      parts.push("наступне через " + left + " с");
+    }
+    el.next.textContent = parts.join(" · ") || "—";
+  }
+
+  // Головна картка: скільки лишилось до зміни стану своєї черги (за графіком).
+  function heroKind(t) {
+    return !t || t === "ENABLE" ? "on" : (t === "OFF" || t === "SURE_OFF" ? "off" : "maybe");
+  }
+
+  // Віджет робочого столу показує ту саму чергу, що й головна картка.
+  function syncWidgetQueue(a) {
+    var b = typeof window !== "undefined" ? window.MkEnergyBridge : null;
+    if (!b || typeof b.setWidgetQueue !== "function") return;
+    var id = a ? String(a.queueId) : "";
+    var name = a ? String(a.queueName || queueName(a.queueId) || "") : "";
+    if (state.widgetSent === id + "|" + name) return;
+    state.widgetSent = id + "|" + name;
+    try { b.setWidgetQueue(id, name); } catch (e) {}
+  }
+
+  function renderHero() {
+    var box = document.getElementById("hero");
+    if (!box) return;
+    function msg(title, text, button) {
+      box.className = "hero";
+      box.innerHTML = "<div class=\"hero-info\"><b>" + esc(title) + "</b><span>" + esc(text) + "</span>" +
+        (button ? "<button id=\"heroAdd\">" + esc(button) + "</button>" : "") + "</div>";
+    }
+    var a = state.picked ? { queueId: state.picked, queueName: queueName(state.picked) }
+      : state.addresses.filter(function (x) { return x.queueId; })[0];
+    if (state.queues.length) syncWidgetQueue(a);
+    if (!a) {
+      msg("Оберіть свою чергу", "Натисніть на номер черги нижче. Не знаєте її — знайдіть за адресою.", "Знайти за адресою");
+      document.getElementById("heroAdd").onclick = function () {
+        el.addrBox.open = true;
+        ensureAddressRoot();
+        el.addrBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      return;
+    }
+    var today = kyivDateLabel(new Date());
+    var sch = state.schedules.filter(function (s) { return s.label === today; })[0];
+    var row = sch && sch.series.length && state.grids[today] && state.grids[today][a.queueId];
+    var name = a.queueName || queueName(a.queueId);
+    if (!row) { msg("Черга " + name, "Графік на сьогодні ще не опубліковано."); return; }
+
+    var p = kyivParts(new Date());
+    var nowMin = p.H * 60 + p.M;
+    var slot = Math.min(slotNow(), row.length - 1);
+    var kind = heroKind(row[slot]);
+    var live = state.queues.some(function (q) { return String(q.id) === String(a.queueId) && q.enabled === 1; });
+
+    // сьогодні + (якщо є) наступна доба, щоб період не обривався опівночі
+    var all = row.slice();
+    var i = state.schedules.indexOf(sch);
+    var next = state.schedules[i + 1];
+    if (next && next.series.length && state.grids[next.label][a.queueId]) all = all.concat(state.grids[next.label][a.queueId]);
+    var from = slot, to = slot;
+    while (from > 0 && heroKind(all[from - 1]) === kind) from--;
+    while (to + 1 < all.length && heroKind(all[to + 1]) === kind) to++;
+
+    var end = (to + 1) * 30, start = from * 30;
+    var left = Math.max(0, end - nowMin);
+    var open = to === all.length - 1;           // далі даних немає
+    var endText = (end > 1440 ? "завтра " : "") +
+      (end % 1440 === 0 ? "24:00" : ("0" + Math.floor(end % 1440 / 60)).slice(-2) + ":" + (end % 60 ? "30" : "00"));
+    var done = Math.min(1, Math.max(0, (nowMin - start) / (end - start)));
+    var ringText = Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2);
+    var title = kind === "off" ? "Немає світла" : (kind === "maybe" ? "Можливе відключення" : "Є світло");
+    var until = open ? "за опублікованим графіком без змін" :
+      (kind === "off" ? "увімкнуть о " : "до ") + endText + " за графіком";
+    // фактичний стан з сайту розходиться з графіком — таймер не показуємо
+    if (live && kind === "on") {
+      kind = "off"; title = "Відключено зараз"; until = "поза графіком, час увімкнення невідомий"; open = true;
+    }
+    if (open) ringText = "—";
+
+    var C = 301.6;
+    box.className = "hero " + kind;
+    box.innerHTML = "<svg class=\"ring\" viewBox=\"-16 -16 144 144\" role=\"img\" aria-label=\"Залишилось " + ringText + "\">" +
+      "<circle class=\"track\" cx=\"56\" cy=\"56\" r=\"48\"/>" +
+      "<circle class=\"arc\" cx=\"56\" cy=\"56\" r=\"48\" transform=\"rotate(-90 56 56)\" stroke-dasharray=\"" +
+      (open ? 0 : (C * (1 - done)).toFixed(1)) + " " + C + "\"" + (open ? " style=\"display:none\"" : "") + "/>" +
+      "<text x=\"56\" y=\"64\" text-anchor=\"middle\">" + ringText + "</text></svg>" +
+      "<div class=\"hero-info\"><span>Черга " + esc(name) + (open ? "" : " · залишилось") + "</span><b>" + esc(title) +
+      "</b><span>" + esc(until) + "</span></div>";
+  }
+
+  function renderNow() {
+    renderHero();
+    var sch = currentSchedule();
+    var today = kyivDateLabel(new Date());
+    el.today.textContent = "· " + kyivDateLabel(new Date()) + " (За Київським часом)";
+
+    if (!sch) { el.nowChips.innerHTML = ""; return; }
+
+    if (!isToday(sch.label)) {
+      el.nowChips.innerHTML = "<span class=\"muted small\">Обрано " + esc(sch.label) + " — поточний стан показується лише для сьогодні.</span>";
+      renderMyLine(sch, null);
+      return;
+    }
+    if (!sch.series.length) {
+      el.nowChips.innerHTML = "<span class=\"muted\">Графік на сьогодні ще не опубліковано.</span>";
+      renderMyLine(sch, null);
+      return;
+    }
+
+    var slot = Math.min(slotNow(), Math.max(0, state.timeSeries.length - 1));
+    var html = [], off = [];
+    state.queues.forEach(function (q) {
+      var t = typeAt(sch.label, q.id, slot);
+      var live = q.enabled === 1;
+      var cls = "chip " + (TYPES[t] ? TYPES[t].cls : "c-enable") + (live ? " live" : "") +
+        (isMine(q.id) ? " mine" : "");
+      var mark = t === "ENABLE" ? "світло" : (TYPES[t] ? TYPES[t].short : t);
+      if (live) mark = "відключено зараз";
+      if (t !== "ENABLE" || live) off.push(q.name);
+      html.push("<button type=\"button\" data-qid=\"" + esc(q.id) + "\" aria-pressed=\"" + (String(state.picked) === String(q.id)) + "\" class=\"" + cls + "\" title=\"" + esc(TYPES[t] ? TYPES[t].label : t) + (live ? " (поточне відключення)" : "") + "\">" +
+        "<span class=\"q\">" + esc(q.name) + "</span><span class=\"mark\">" + esc(mark) + "</span></button>");
+    });
+    el.nowChips.innerHTML = html.join("");
+    renderMyLine(sch, slot);
+
+  }
+
+  function streak(label, qid, slot) {
+    var arr = state.grids[label] && state.grids[label][qid];
+    if (!arr) return null;
+    var t = arr[slot] || "ENABLE";
+    var s = slot, e = slot;
+    while (s > 0 && (arr[s - 1] || "ENABLE") === t) s--;
+    while (e + 1 < arr.length && (arr[e + 1] || "ENABLE") === t) e++;
+    return { type: t, start: s, end: e };
+  }
+
+  function myLineFor(a, sch, slot, time) {
+    var qid = a.queueId, name = a.queueName || queueName(qid) || "—";
+    var addr = a.label ? "<span class=\"muted small\"> · " + esc(a.label) + "</span>" : "";
+    if (!qid) {
+      return "<div class=\"my-row\">Ваша черга <b>" + esc(a.label || name) +
+        "</b> — у графіку немає черги для цієї адреси." + addr + "</div>";
+    }
+    var found = state.queues.some(function (q) { return String(q.id) === String(qid); });
+    if (!found) {
+      return "<div class=\"my-row\">Ваша черга <b>" + esc(name) +
+        "</b> — у поточному графіку не знайдена." + addr + "</div>";
+    }
+    if (slot == null || !isToday(sch.label)) {
+      return "<div class=\"my-row\">Ваша черга <b>" + esc(name) + "</b> · " + esc(a.label || "") + "</div>";
+    }
+
+    var cur = streak(sch.label, qid, slot);
+    if (!cur) {
+      return "<div class=\"my-row\">Ваша черга <b>" + esc(name) + "</b> (" + esc(time) +
+        "): немає даних графіка на цей час." + addr + "</div>";
+    }
+    var text;
+    if (cur.type === "ENABLE") {
+      var arr = state.grids[sch.label][qid];
+      var nextIdx = -1;
+      for (var i = slot + 1; i < arr.length; i++) if ((arr[i] || "ENABLE") !== "ENABLE") { nextIdx = i; break; }
+      if (nextIdx === -1) {
+        text = "зараз <b>є світло</b>, до кінця доби відключень за графіком немає";
+      } else {
+        var st = streak(sch.label, qid, nextIdx);
+        text = "зараз <b>є світло</b> · наступне " +
+          (TYPES[st.type] ? TYPES[st.type].short : st.type) + " з <b>" +
+          esc(hhmm(state.timeSeries[st.start].start)) + "</b> до " + esc(hhmm(state.timeSeries[st.end].end));
+      }
+    } else {
+      var endT = hhmm(state.timeSeries[cur.end].end);
+      text = "зараз <b>" + esc(TYPES[cur.type] ? TYPES[cur.type].short : cur.type) + "</b> до <b>" + esc(endT) + "</b>";
+    }
+    return "<div class=\"my-row\">Ваша черга <b>" + esc(name) + "</b> (" + esc(time) + "): " + text + addr + "</div>";
+  }
+
+  function isMine(qid) {
+    return String(state.picked) === String(qid) ||
+      state.addresses.some(function (a) { return String(a.queueId) === String(qid); });
+  }
+
+  // Дотик по черзі: обрати її; повторний дотик — зняти вибір.
+  function pickQueue(qid) {
+    if (String(state.picked) === String(qid)) {
+      state.picked = null;
+      lsDel("mkEnergy.myQueue.v1");
+    } else {
+      state.picked = String(qid);
+      lsSet("mkEnergy.myQueue.v1", state.picked);
+    }
+    syncNativeAddresses();
+    render();
+  }
+
+  function renderMyLine(sch, slot) {
+    var entries = state.addresses.slice();
+    if (state.picked && !entries.some(function (a) { return String(a.queueId) === String(state.picked); })) {
+      entries.unshift({ queueId: state.picked, queueName: queueName(state.picked), label: "" });
+    }
+    if (!entries.length) {
+      el.myLine.classList.add("hidden");
+      return;
+    }
+    var time = kyivHM(new Date());
+    el.myLine.classList.remove("hidden");
+    el.myLine.innerHTML = entries.map(function (a) {
+      return "<div class=\"my-entry\">" + myLineFor(a, sch, slot, time) + (a.domId ? officialHtml(a) : "") + "</div>";
+    }).join("");
+  }
+
+  function addressStatus(a, sch, slot) {
+    if (!a || !a.queueId || !sch) return { text: "—", cls: "", light: false };
+    var found = state.queues.some(function (q) { return String(q.id) === String(a.queueId); });
+    if (!found) return { text: "немає в графіку", cls: "", light: false };
+    if (slot == null || !isToday(sch.label)) return { text: "без даних", cls: "", light: false };
+
+    var cur = streak(sch.label, a.queueId, slot);
+    var short = TYPES[cur.type] ? TYPES[cur.type].short : cur.type;
+    return {
+      text: short + " до " + hhmm(state.timeSeries[cur.end].end),
+      cls: cur.type === "ENABLE" ? "light"
+        : (cur.type === "PROBABLY_OFF" || cur.type === "POSSIBLE_OUTAGE" ? "prob" : "off"),
+      light: cur.type === "ENABLE"
+    };
+  }
+
+  function renderAddressList() {
+    if (!el.addrList) return;
+    if (!state.addresses.length) {
+      el.addrList.innerHTML = "";
+      el.addrSummary.textContent = "";
+      return;
+    }
+
+    var sch = currentSchedule();
+    var slot = sch && isToday(sch.label) ? slotNow() : null;
+    var light = [], dark = [];
+
+    el.addrList.innerHTML = state.addresses.map(function (a, i) {
+      var st = addressStatus(a, sch, slot);
+      var title = a.label || "Адреса " + (i + 1);
+      if (st.light) light.push(title);
+      else if (st.text !== "—" && st.text !== "без даних") dark.push(title);
+      return "<div class=\"addr-item\" data-uid=\"" + esc(a.uid) + "\">" +
+        "<div class=\"addr-main\">" +
+        "<span class=\"name\">" + esc(title) + "</span>" +
+        "<span class=\"q\">ГПВ " + esc(a.queueName || queueName(a.queueId)) + "</span>" +
+        "<span class=\"state " + st.cls + "\">" + esc(st.text) + "</span>" +
+        "<button class=\"rm\" data-uid=\"" + esc(a.uid) + "\" title=\"Видалити адресу\">×</button>" +
+        "</div>" + officialHtml(a) + "</div>";
+    }).join("");
+
+    Array.prototype.forEach.call(el.addrList.querySelectorAll(".rm"), function (b) {
+      b.onclick = function () {
+        var uid = b.getAttribute("data-uid");
+        state.addresses = state.addresses.filter(function (a) { return String(a.uid) !== String(uid); });
+        lsSet(K.addresses, state.addresses);
+        syncNativeAddresses();
+        refreshOfficial(true);
+        render();
+      };
+    });
+
+    if (light.length && dark.length) {
+      el.addrSummary.innerHTML = "Зараз <b>є світло</b>: " + esc(light.join("; ")) +
+        "<br><span class=\"muted\">Немає світла: " + esc(dark.join("; ")) + " — можна поїхати туди, де світло є.</span>";
+    } else if (light.length) {
+      el.addrSummary.textContent = "Зараз світло є за всіма збереженими адресами.";
+    } else if (dark.length) {
+      el.addrSummary.textContent = "Зараз немає світла за всіма збереженими адресами.";
+    } else {
+      el.addrSummary.textContent = "";
+    }
+
+    if (el.officialHint) {
+      if (!officialBridge()) {
+        el.officialHint.textContent = "";
+      } else {
+        var when = state.official.ts ? " · оновлено " + kyivClock(new Date(state.official.ts)) : "";
+        var bad = state.official.error ? " · джерело тимчасово недоступне" : "";
+        el.officialHint.innerHTML = "<span class=\"tag\">Офіційно</span> — реальні відключення з сайту обленерго, " +
+          "включно з аваріями, яких немає в графіку" + esc(when) + esc(bad) + ".";
+      }
+    }
+  }
+
+  function renderTabs() {
+    var html = state.schedules.map(function (s) {
+      var label = s.label + (isToday(s.label) ? " · сьогодні" : "");
+      return "<button data-date=\"" + esc(s.label) + "\" class=\"" + (s.label === state.selected ? "on" : "") + "\">" + esc(label) + "</button>";
+    }).join("");
+    // не перестворюємо кнопки без потреби — інакше перемикання «смикається»
+    var tabKey = state.schedules.map(function (s) { return s.label + (isToday(s.label) ? "*" : ""); }).join("|");
+    if (el.dateTabs.getAttribute("data-key") === tabKey) {
+      Array.prototype.forEach.call(el.dateTabs.querySelectorAll("button"), function (b) {
+        b.classList.toggle("on", b.getAttribute("data-date") === state.selected);
+      });
+      return;
+    }
+    el.dateTabs.setAttribute("data-key", tabKey);
+    el.dateTabs.innerHTML = html;
+    Array.prototype.forEach.call(el.dateTabs.querySelectorAll("button"), function (b) {
+      b.onclick = function () {
+        state.selected = b.getAttribute("data-date");
+        lsSet(K.date, state.selected);
+        refreshOfficial(true);
+        render();
+      };
+    });
+  }
+
+  function renderGrid() {
+    var sch = currentSchedule();
+    var scrollLeft = el.gridWrap.scrollLeft;
+    var scrollTop = el.gridWrap.scrollTop;
+
+    if (!sch) {
+      el.gridWrap.innerHTML = "<div class=\"empty\">Немає даних</div>";
+      return;
+    }
+
+    if (!sch.series.length) {
+      el.gridWrap.innerHTML = "<div class=\"empty\">Графік на " + esc(sch.label) + " ще не опубліковано.<br>" +
+        "<span class=\"small\">Сторінка оновлюється автоматично — таблиця з'явиться сама.</span></div>";
+      return;
+    }
+
+    var ts = state.timeSeries;
+    var slot = isToday(sch.label) ? Math.min(slotNow(), ts.length - 1) : -1;
+    var grid = state.grids[sch.label];
+
+    // Вертикальна таблиця: рядки — час, колонки — черги.
+    var mine = {};
+    state.addresses.forEach(function (a) { mine[String(a.queueId)] = true; });
+    if (state.picked) mine[String(state.picked)] = true;
+
+    var html = ["<table class=\"grid\"><thead><tr><th class=\"corner\">Час</th>"];
+    state.queues.forEach(function (q) {
+      var my = mine[String(q.id)];
+      html.push("<th class=\"colhead" + (my ? " mine" : "") + "\" data-qid=\"" + esc(q.id) + "\" title=\"Черга " + esc(q.name) + "\">" +
+        esc(q.name) + (my ? "<i>моя</i>" : "") + "</th>");
+    });
+    html.push("</tr></thead><tbody>");
+
+    for (var k = 0; k < ts.length; k++) {
+      var start = hhmm(ts[k].start);
+      var isHour = start.slice(3) === "00";
+      html.push("<tr class=\"" + (isHour ? "hour" : "half") + (k === slot ? " now-row" : "") + "\">");
+      html.push("<th class=\"rowhead\">" + (isHour || k === slot ? start : ":" + start.slice(3)) + "</th>");
+      for (var c = 0; c < state.queues.length; c++) {
+        var q = state.queues[c];
+        var t = (grid[q.id] || [])[k] || "ENABLE";
+        var cls = (TYPES[t] ? TYPES[t].cls : "c-enable");
+        var active = k === slot && q.enabled === 1;
+        if (mine[String(q.id)]) cls += " mine";
+        if (k === slot) cls += " now";
+        if (active) cls += " c-active";
+        if (state.changed[sch.label + "|" + q.id + "|" + k]) cls += " changed";
+        var title = q.name + " · " + start + "–" + hhmm(ts[k].end) + " — " +
+          (TYPES[t] ? TYPES[t].label : t) + (active ? " (поточне відключення)" : "");
+        html.push("<td class=\"" + cls + "\" data-qid=\"" + esc(q.id) + "\" title=\"" + esc(title) + "\" aria-label=\"" + esc(title) + "\"></td>");
+      }
+      html.push("</tr>");
+    }
+    html.push("</tbody></table>");
+
+    var fresh = el.gridWrap.getAttribute("data-date") !== sch.label || !el.gridWrap.querySelector("table");
+    el.gridWrap.innerHTML = html.join("");
+    el.gridWrap.setAttribute("data-date", sch.label);
+    if (fresh) {
+      el.gridWrap.classList.remove("swap");
+      void el.gridWrap.offsetWidth;
+      el.gridWrap.classList.add("swap");
+      // при відкритті/зміні дати показуємо поточний час (з годиною «до»)
+      var nowRow = el.gridWrap.querySelector("tr.now-row");
+      el.gridWrap.scrollTop = nowRow ? Math.max(0, nowRow.offsetTop - 80) : 0;
+      el.gridWrap.scrollLeft = 0;
+    } else {
+      el.gridWrap.scrollLeft = scrollLeft;
+      el.gridWrap.scrollTop = scrollTop;
+    }
+  }
+
+  function renderLog() {
+    var items = state.log.slice(0, 80);
+    el.logCount.textContent = state.log.length ? "(" + state.log.length + ")" : "";
+    if (!items.length) {
+      el.log.innerHTML = "<li class=\"muted small\">Змін поки не зафіксовано. Вони з'являться тут автоматично.</li>";
+      return;
+    }
+    el.log.innerHTML = items.map(function (e) {
+      var from = TYPES[e.from] ? TYPES[e.from].short : e.from;
+      var to = TYPES[e.to] ? TYPES[e.to].short : e.to;
+      var toCls = e.to === "ENABLE" ? "to-on"
+        : (e.to === "PROBABLY_OFF" || e.to === "POSSIBLE_OUTAGE" ? "to-prob" : "to-off");
+      var d = new Date(e.at);
+      var when = isToday(kyivDateLabel(d)) ? kyivHM(d) : kyivDateLabel(d) + " " + kyivHM(d);
+      return "<li><span class=\"when\">" + esc(when) + "</span>" +
+        "<span class=\"q\">" + esc(e.q) + "</span>" +
+        "<span class=\"range\">" + esc(e.range) + "</span>" +
+        "<span>" + esc(from) + " <span class=\"arrow\">→</span> <span class=\"" + toCls + "\">" + esc(to) + "</span></span></li>";
+    }).join("");
+  }
+
+  function renderMyBadge() {
+    var n = state.addresses.length;
+    if (n) {
+      el.myBadge.textContent = n + " " + plural(n, "адреса", "адреси", "адрес");
+      el.myBadge.classList.remove("hidden");
+      el.myClear.classList.remove("hidden");
+    } else {
+      el.myBadge.classList.add("hidden");
+      el.myClear.classList.add("hidden");
+    }
+  }
+
+  /* ============================== address lookup ============================== */
+  var ADDR_CHAIN = [el.filii, el.ns, el.street, el.dom];
+  var ADDR_KEYS = [
+    ["idfilial", "fullname"],
+    ["idnaspunkt", "naznaspunkt"],
+    ["idstreet", "nazstreet"],
+    ["iddom", "nazdom"]
+  ];
+
+  function comboLabel(sel, value) {
+    var items = sel._items || [], vk = sel._valueKey || "", lk = sel._labelKey || "";
+    for (var i = 0; i < items.length; i++) {
+      if (String(items[i][vk]) === String(value)) return String(items[i][lk] == null ? "" : items[i][lk]);
+    }
+    return "";
+  }
+
+  function comboFiltered(sel, query) {
+    var words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+    var lk = sel._labelKey || "";
+    return (sel._items || []).filter(function (it) {
+      var text = String(it[lk] == null ? "" : it[lk]).toLowerCase();
+      return !words.length || words.every(function (w) { return text.indexOf(w) >= 0; });
+    });
+  }
+
+  function comboClose(sel) {
+    var c = sel._combo;
+    if (!c) return;
+    c.list.hidden = true;
+    c.active = -1;
+    c.input.setAttribute("aria-expanded", "false");
+  }
+
+  function comboDraw(sel, query) {
+    var c = sel._combo;
+    if (!c) return;
+    var items = comboFiltered(sel, query);
+    var vk = sel._valueKey || "", lk = sel._labelKey || "";
+    if (!items.length) {
+      c.list.innerHTML = "<div class=\"combo-empty\">" +
+        ((sel._items || []).length ? "Нічого не знайдено" : "—") + "</div>";
+    } else {
+      c.list.innerHTML = items.map(function (it) {
+        return "<div class=\"combo-item\" data-value=\"" + esc(it[vk]) + "\">" + esc(it[lk]) + "</div>";
+      }).join("");
+    }
+    c.active = -1;
+  }
+
+  function comboFireChange(sel) {
+    if (typeof Event !== "undefined") {
+      try { sel.dispatchEvent(new Event("change")); return; } catch (x) {}
+    }
+    if (sel.onchange) sel.onchange();
+  }
+
+  function comboPick(sel, value) {
+    var c = sel._combo;
+    sel.value = value;
+    if (c) {
+      c.input.value = comboLabel(sel, value);
+      comboClose(sel);
+    }
+    comboFireChange(sel);
+  }
+
+  function fillSelect(sel, items, valueKey, labelKey, placeholder, selected) {
+    sel._items = items || [];
+    sel._valueKey = valueKey;
+    sel._labelKey = labelKey;
+    sel._placeholder = placeholder;
+    var html = "<option value=\"\">" + esc(placeholder) + "</option>";
+    sel._items.forEach(function (it) {
+      html += "<option value=\"" + esc(it[valueKey]) + "\"" +
+        (selected != null && String(it[valueKey]) === String(selected) ? " selected" : "") + ">" +
+        esc(it[labelKey]) + "</option>";
+    });
+    sel.innerHTML = html;
+    sel.disabled = sel._items.length === 0;
+    var c = sel._combo;
+    if (c) {
+      c.input.disabled = sel.disabled;
+      c.input.value = sel.value ? comboLabel(sel, sel.value) : "";
+      comboDraw(sel, "");
+      comboClose(sel);
+    }
+  }
+
+  function resetBelow(sel) {
+    var i = ADDR_CHAIN.indexOf(sel);
+    if (i < 0) return;
+    for (var j = i + 1; j < ADDR_CHAIN.length; j++) {
+      var k = ADDR_KEYS[j];
+      fillSelect(ADDR_CHAIN[j], [], k[0], k[1], "—");
+    }
+  }
+
+  function bindCombo(sel, input) {
+    if (!sel || !input) return;
+    var wrap = input.parentNode;
+    if (!wrap || !wrap.querySelector) return;
+    var list = wrap.querySelector(".combo-list");
+    if (!list) return;
+    var c = sel._combo = { input: input, list: list, wrap: wrap, active: -1 };
+
+    input.onfocus = function () {
+      if (sel.disabled) return;
+      comboDraw(sel, "");
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      try { input.select(); } catch (x) {}
+    };
+    input.oninput = function () {
+      comboDraw(sel, input.value);
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    };
+    input.onblur = function () {
+      setTimeout(function () {
+        comboClose(sel);
+        input.value = sel.value ? comboLabel(sel, sel.value) : "";
+      }, 160);
+    };
+    list.onmousedown = function (e) {
+      var node = e.target;
+      while (node && node !== list &&
+             !(node.className && String(node.className).indexOf("combo-item") >= 0)) {
+        node = node.parentNode;
+      }
+      if (!node || node === list) return;
+      if (e.preventDefault) e.preventDefault();
+      comboPick(sel, node.getAttribute("data-value"));
+    };
+    input.onkeydown = function (e) {
+      if (!e) return;
+      if (e.key === "Escape") { comboClose(sel); input.blur(); return; }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (e.preventDefault) e.preventDefault();
+        if (list.hidden) {
+          comboDraw(sel, "");
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+        }
+        var rows = list.querySelectorAll(".combo-item");
+        if (!rows.length) return;
+        c.active = (c.active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].classList) rows[i].classList.toggle("active", i === c.active);
+        }
+        if (rows[c.active].scrollIntoView) rows[c.active].scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        if (e.preventDefault) e.preventDefault();
+        var items = list.querySelectorAll(".combo-item");
+        var idx = c.active >= 0 ? c.active : 0;
+        if (items[idx]) comboPick(sel, items[idx].getAttribute("data-value"));
+      }
+    };
+  }
+
+  document.addEventListener("click", function (e) {
+    ADDR_CHAIN.forEach(function (sel) {
+      var c = sel._combo;
+      if (!c || c.list.hidden) return;
+      if (c.wrap.contains && c.wrap.contains(e.target)) return;
+      comboClose(sel);
+      c.input.value = sel.value ? comboLabel(sel, sel.value) : "";
+    });
+  });
+
+  var addrRootLoaded = false;
+  function ensureAddressRoot() {
+    if (addrRootLoaded) return;
+    addrRootLoaded = true;
+    loadAddressRoot();
+  }
+
+  function loadAddressRoot() {
+    api("/api/addr/filii").then(function (res) {
+      fillSelect(el.filii, res.data || [], "idfilial", "fullname", "— оберіть —");
+    }).catch(function () {
+      addrRootLoaded = false;
+      el.addrInfo.textContent = "Не вдалося завантажити список адрес.";
+    });
+  }
+
+  function bindAddress() {
+    bindCombo(el.filii, el.qFilii);
+    bindCombo(el.ns, el.qNs);
+    bindCombo(el.street, el.qStreet);
+    bindCombo(el.dom, el.qDom);
+
+    el.filii.onchange = function () {
+      fillSelect(el.ns, [], "idnaspunkt", "naznaspunkt", "—");
+      fillSelect(el.street, [], "idstreet", "nazstreet", "—");
+      fillSelect(el.dom, [], "iddom", "nazdom", "—");
+      if (!el.filii.value) return;
+      api("/api/addr/filii/" + el.filii.value + "/ns").then(function (res) {
+        fillSelect(el.ns, res.data || [], "idnaspunkt", "naznaspunkt", "— оберіть —");
+      }).catch(function () {});
+    };
+
+    el.ns.onchange = function () {
+      fillSelect(el.street, [], "idstreet", "nazstreet", "—");
+      fillSelect(el.dom, [], "iddom", "nazdom", "—");
+      if (!el.ns.value) return;
+      api("/api/addr/ns/" + el.ns.value + "/street").then(function (res) {
+        fillSelect(el.street, res.data || [], "idstreet", "nazstreet", "— оберіть —");
+      }).catch(function () {});
+    };
+
+    el.street.onchange = function () {
+      fillSelect(el.dom, [], "iddom", "nazdom", "—");
+      if (!el.street.value) return;
+      api("/api/addr/street/" + el.street.value + "/dom").then(function (res) {
+        fillSelect(el.dom, res.data || [], "iddom", "nazdom", "— оберіть —");
+      }).catch(function () {});
+    };
+
+    el.dom.onchange = function () {
+      if (!el.dom.value) return;
+      el.addrInfo.textContent = "Шукаю чергу…";
+      api("/api/addr/dom/" + el.dom.value + "/outage-queue").then(function (res) {
+        var list = res.data || [];
+        var gpv = null, gav = null, sgav = null;
+        list.forEach(function (x) {
+          var typeId = x.outageType ? x.outageType.id : (x.outage ? x.outage.type_id : null);
+          if (typeId === 3) gpv = x.outage;
+          if (typeId === 1) gav = x.outage;
+          if (typeId === 2) sgav = x.outage;
+        });
+        var parts = [];
+        if (gpv) parts.push("ГПВ: " + gpv.name);
+        if (gav) parts.push("ГАВ: " + gav.name);
+        if (sgav) parts.push("СГАВ: " + sgav.name);
+
+        var addrLabel = [
+          el.filii.options[el.filii.selectedIndex] ? el.filii.options[el.filii.selectedIndex].text : "",
+          el.ns.options[el.ns.selectedIndex] ? el.ns.options[el.ns.selectedIndex].text : "",
+          el.street.options[el.street.selectedIndex] ? el.street.options[el.street.selectedIndex].text : "",
+          el.dom.options[el.dom.selectedIndex] ? el.dom.options[el.dom.selectedIndex].text : ""
+        ].map(function (s) {
+          return String(s || "").replace(/—\s*оберіть\s*—/g, "").replace(/^—$/, "").trim();
+        }).filter(Boolean).join(", ");
+
+        if (!gpv) {
+          el.addrInfo.innerHTML = parts.length
+            ? esc(parts.join(" · ")) + " <span class=\"muted\">(черга ГПВ для цієї адреси не вказана)</span>"
+            : "Для цієї адреси чергу не знайдено.";
+          return;
+        }
+
+        var dup = state.addresses.some(function (a) { return String(a.domId) === String(el.dom.value); });
+        if (dup) {
+          el.addrInfo.innerHTML = "Ця адреса вже додана: <b>" + esc(addrLabel) + "</b>";
+          return;
+        }
+
+        state.addresses.push({
+          uid: "a" + Date.now() + Math.floor(Math.random() * 100000),
+          domId: el.dom.value,
+          queueId: gpv.id,
+          queueName: gpv.name,
+          label: addrLabel,
+          gav: gav ? gav.name : null,
+          sgav: sgav ? sgav.name : null
+        });
+        lsSet(K.addresses, state.addresses);
+        state.picked = null;                 // щойно додана адреса — головна
+        lsDel("mkEnergy.myQueue.v1");
+        syncNativeAddresses();
+        el.addrInfo.innerHTML = "Додано: <b>ГПВ " + esc(gpv.name) + "</b> · " + esc(addrLabel) +
+          " <span class=\"muted small\">(адрес: " + state.addresses.length + ")</span>";
+        refreshOfficial(true);
+        render();
+      }).catch(function () {
+        el.addrInfo.textContent = "Не вдалося визначити чергу для цієї адреси.";
+      });
+    };
+
+    el.nowChips.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button[data-qid]") : null;
+      if (b) pickQueue(b.getAttribute("data-qid"));
+    });
+
+    el.myClear.onclick = function () {
+      state.addresses = [];
+      state.picked = null;
+      lsDel("mkEnergy.myQueue.v1");
+      state.official = { ts: 0, data: {}, error: null };
+      state.officialSeen = {};
+      state.officialFresh = {};
+      lsDel(K.addresses);
+      lsDel(K.my);
+      lsDel(K.official);
+      lsDel(K.officialSeen);
+      syncNativeAddresses();
+      el.addrInfo.textContent = "Оберіть адресу, щоб підсвітити свою чергу в графіку.";
+      render();
+    };
+
+    // список адрес тягнемо лише коли блок розгорнули — економимо запити
+    if (el.addrBox && el.addrBox.addEventListener) {
+      el.addrBox.addEventListener("toggle", function () {
+        if (el.addrBox.open) ensureAddressRoot();
+      });
+    }
+  }
+
+  /* ============================== controls ============================== */
+  function bindControls() {
+    // Меню — тільки в APK: у звичайному браузері нативного моста немає.
+    if (!window.MkEnergyBridge || !window.MkEnergyBridge.showMenu) {
+      el.appMenu.classList.add("hidden");
+    }
+
+    el.refresh.onclick = function () { refresh({ manual: true }); };
+
+    el.appMenu.onclick = function () {
+      try { window.MkEnergyBridge.showMenu(); } catch (e) {}
+    };
+
+    el.pause.onclick = function () {
+      state.paused = !state.paused;
+      lsSet(K.paused, state.paused);
+      el.pause.textContent = state.paused ? "▶\uFE0E" : "❚❚";
+      el.pause.title = state.paused ? "Продовжити автооновлення" : "Пауза автооновлення";
+      if (state.paused) clearTimeout(state.refreshTimer);
+      else { state.nextAt = Date.now() + state.interval * 1000; scheduleRefresh(); }
+      renderStatus();
+    };
+
+    el.logClear.onclick = function () {
+      state.log = [];
+      saveLog();
+      renderLog();
+    };
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "r" || e.key === "R") {
+        if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+        refresh({ manual: true });
+      }
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        if (!state.paused && Date.now() - state.lastOk > state.interval * 1000) refresh({ manual: false });
+        renderStatus();
+      }
+    });
+  }
+
+  /* ============================== ticker ============================== */
+  function tick() {
+    el.clock.textContent = kyivHM(new Date());
+    var s = slotNow();
+    if (s !== state.lastSlot) {
+      state.lastSlot = s;
+      // drop "changed" highlights when the clock moves to a new slot
+      state.changed = {};
+      renderNow();
+      renderGrid();
+    }
+    renderStatus();
+    renderHero();
+  }
+
+  /* ============================== init ============================== */
+  function init() {
+    loadStored();
+    applyTheme();
+    watchSystemTheme();
+
+    // у APK джерело правди — нативні налаштування (SharedPreferences)
+    var bridge0 = energyBridge();
+    if (bridge0 && typeof bridge0.isNotificationsEnabled === "function") {
+      try {
+        state.notify = !!bridge0.isNotificationsEnabled();
+        lsSet(K.notify, state.notify);
+      } catch (e) {}
+    }
+
+    syncNativeMenuState();
+    el.pause.textContent = state.paused ? "▶\uFE0E" : "❚❚";
+    el.pause.title = state.paused ? "Продовжити автооновлення" : "Пауза автооновлення";
+    updateNotifyButton();
+
+    state.selected = lsGet(K.date, null);
+    var todayLabel = kyivDateLabel(new Date());
+    if (!state.selected || dateLabelNum(state.selected) < dateLabelNum(todayLabel)) {
+      state.selected = todayLabel;
+      lsSet(K.date, state.selected);
+    }
+    state.lastSlot = slotNow();
+
+    bindControls();
+    bindAddress();
+    renderMyBadge();
+    setupPWA();
+    render();
+    syncNativeAddresses();
+    refreshOfficial();
+
+    if (state.addresses.length) {
+      el.addrInfo.innerHTML = "Збережено адрес: <b>" + state.addresses.length + "</b>." +
+        " Відкрийте цей блок, щоб побачити статус по кожній.";
+    }
+
+    // показуємо збережені дані одразу, ще до відповіді мережі
+    hydrateFromCache();
+
+    if (el.addrBox && el.addrBox.open) ensureAddressRoot();
+    refresh({ manual: true });
+    setInterval(tick, 1000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
